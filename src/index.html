@@ -33,6 +33,14 @@ header{padding:48px 0 24px}
 h1{font-family:var(--serif);font-size:clamp(26px,6vw,38px);font-weight:800;letter-spacing:.06em;line-height:1.35;margin:0;color:var(--gold1);background:linear-gradient(90deg,#f6dc8a,#d9a93a 55%,#f6dc8a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 header p{color:var(--muted);margin:14px 0 0;letter-spacing:.08em;font-size:14px}
 header p::before{content:"";display:block;width:48px;height:2px;background:var(--gold2);margin-bottom:14px}
+.filters{display:flex;flex-direction:column;gap:10px;margin:0 0 20px}
+.frow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.flabel{flex:0 0 auto;min-width:34px;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.chip{font:inherit;font-size:14px;font-weight:700;min-height:36px;padding:2px 14px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--gold2)}
+.chip[aria-pressed="true"]{background:var(--gold1);border-color:var(--gold1);color:#12152e}
+.chip:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.fempty{margin:0 0 56px;color:var(--muted);font-size:15px}
 .grid{list-style:none;margin:0;padding:0 0 56px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 .card{display:block;color:inherit;text-decoration:none;border-radius:12px;overflow:hidden;background:var(--surface);border:3px solid var(--line)}
 button.card{width:100%;padding:0;font:inherit;text-align:inherit;-webkit-appearance:none;appearance:none}
@@ -205,7 +213,9 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
   <h1>어떤 캐릭터를 육성하고 싶으세요?</h1>
   <p>캐릭터 목록입니다.</p>
 </header>
+<div class="filters" id="filters" role="group" aria-label="캐릭터 분류"></div>
 <ul class="grid" id="grid"></ul>
+<p class="fempty" id="fempty" hidden>해당하는 캐릭터가 없습니다.</p>
 </main>
 
 <main class="detail" id="detailview" hidden>
@@ -225,14 +235,14 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
 <script>
 (function(){
   var C=[
-    {id:"anastasia",n:"아나스타샤",s:5,ready:false,photo:"img/anastasia.webp",
+    {id:"anastasia",n:"아나스타샤",s:5,nation:"기타",ready:false,photo:"img/anastasia.webp",
      art:"img/art.webp",artPos:"50% 15%",
      info:[["신의 심장","얼음"],["무기","활"]],
      weapons:[{n:"미정",s:5,r:1,p:100,img:"img/w0.webp"},{n:"옥빛 장궁",s:4,r:5,p:90.1,img:"img/w1.webp"},{n:"최초의 대마술",s:5,r:1,p:89.2,img:"img/w2.webp"},{n:"비뢰의 고동",s:5,r:1,p:86.8,img:"img/w3.webp"},{n:"천공의 날개",s:5,r:1,p:85.7,img:"img/w4.webp"},{n:"극지의 별",s:5,r:1,p:82.8,img:"img/w5.webp"},{n:"약수",s:5,r:1,p:82.2,img:"img/w6.webp"},{n:"옥빛 장궁",s:4,r:1,p:80.6,img:"img/w7.webp"}],
      artifacts:[{n:"태초 역사의 유산",s:5,img:"img/a0.webp",sets:[["2세트","공격력+18%"],["4세트","장착 캐릭터가 원소전투 스킬, 원소폭발을 발동하거나 일반 공격 시 「성화」를 1개 획득한다. 최대 2개까지 보유할 수 있다. 「성화」 보유 시 장착 캐릭터는 「꺼지지 않는 빛」을 획득한다: 주는 얼음 원소 피해의 치명타 확률이 20% 증가하며, 해당 피해가 별빛 반응 피해일 경우, 치명타 확률이 추가로 20% 증가한다. 장착 캐릭터가 대기 상태일 때도 해당 효과는 적용되며, 장착 캐릭터가 필드에 있을 시 3초마다 「성화」가 1개 제거된다. 「성화」가 전부 소멸한 후 「꺼지지 않는 빛」이 제거된다"]]}],
      mains:[["시계","공격력%","img/m0.webp"],["성배","공격력%","img/m1.webp"],["왕관","치명타 확률%","img/m2.webp"]]},
-    {id:null,n:"다니카",s:5,photo:"img/danika.webp"},
-    {id:"mitya",n:"미탸",s:5,photo:"img/mitya.webp",
+    {id:null,n:"다니카",s:5,nation:"기타",photo:"img/danika.webp"},
+    {id:"mitya",n:"미탸",s:5,nation:"스네즈나야",photo:"img/mitya.webp",
      art:"img/mitya_art.webp",
      info:[["신의 심장","번개"],["무기","법구"]],
      weapons:[{n:"별빛 계시",s:5,r:1,p:100,img:"img/wc_chernaya.webp"},{n:"서릿빛 새벽",s:4,r:5,p:93,img:"img/wc_ziedas.webp"},{n:"진실의 함",s:5,r:1,p:92,img:"img/wc_sistrum.webp"},{n:"얼어붙은 심장",s:4,r:5,p:92,img:"img/wc_frostscepter.webp"},{n:"왕들의 대국",s:4,r:5,p:91,img:"img/wc_sandmemoria.webp"},{n:"나른한 새해",s:5,r:1,p:90,img:"img/wc_sakurafan.webp"},{n:"제사의 옥",s:4,r:5,p:88,img:"img/wc_yue.webp"},{n:"서릿빛 새벽",s:4,r:1,p:88,img:"img/wc_ziedas.webp"},{n:"얼어붙은 심장",s:4,r:1,p:88,img:"img/wc_frostscepter.webp"},{n:"왕들의 대국",s:4,r:1,p:87,img:"img/wc_sandmemoria.webp"},{n:"방랑하는 저녁별",s:4,r:5,p:86,img:"img/wc_pleroma.webp"},{n:"카구라의 진의",s:5,r:1,p:85,img:"img/wc_narukami.webp"},{n:"음유시인의 악장",s:4,r:5,p:80,img:"img/wc_troupe.webp"}],
@@ -253,7 +263,7 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
        {n:"별빛 축복·기밀 협약",img:"img/mi_p2.webp",d:"초전도가 별 초전도로 바뀌고, 미탸의 원소 마스터리에 비례해 파티의 별 초전도 기본 피해가 최대 14% 증가합니다."}],
      teamNote:"나선 비경 12층(7.2, 2026.11.16~12.16 회차)에서 많이 쓰인 순서입니다. AZA.GG 통계(표본 약 80%가 한국 서버) 기준입니다.",
      teams:[{n:"미탸 메인 딜",tag:"",d:"미탸가 필드에서 강공격으로 별 초전도 딜을 넣고, 오데트가 얼음 부착, 야에 미코·발레리가 번개 서브 딜을 맡습니다.",m:[["미탸","img/mitya.webp",5,"메인 딜"],["오데트","img/odette.webp",5,"얼음 서포터"],["야에 미코","img/c_yae.webp",5,"서브 딜"],["발레리","img/c_valeriy.webp",4,"서브 딜"]]},{n:"산드로네·보댜니차",tag:"",d:"산드로네와 미탸가 함께 별 초전도 딜을 넣고, 오데트·보댜니차가 서포트를 맡습니다.",m:[["산드로네","img/c_sandrone.webp",5,"메인 딜"],["미탸","img/mitya.webp",5,"서브 딜"],["오데트","img/odette.webp",5,"얼음 서포터"],["보댜니차","img/c_vodyanitsa.webp",5,"서포터"]]},{n:"산드로네·알료샤",tag:"",d:"보댜니차 대신 알료샤로 번개 원소를 더 채운 구성입니다.",m:[["산드로네","img/c_sandrone.webp",5,"메인 딜"],["미탸","img/mitya.webp",5,"서브 딜"],["오데트","img/odette.webp",5,"얼음 서포터"],["알료샤","img/c_alyosha.webp",4,"서브 딜"]]}]},
-    {id:"escoffier",n:"에스코피에",s:5,photo:"img/escoffier.webp",
+    {id:"escoffier",n:"에스코피에",s:5,nation:"폰타인",photo:"img/escoffier.webp",
      art:"img/escoffier_art.webp",
      info:[["신의 심장","얼음"],["무기","장병기"]],
      weapons:[{n:"맛의 지휘자",s:5,r:1,img:"img/we_pole_trident.webp"},{n:"페보니우스 장창",s:4,r:5,img:"img/we_pole_zephyrus.webp"},{n:"결투의 창",s:4,r:1,img:"img/we_pole_gladiator.webp"},{n:"천공의 마루",s:5,r:1,img:"img/we_pole_dvalin.webp"},{n:"식재",s:5,r:1,img:"img/we_pole_santika.webp"},{n:"호마의 지팡이",s:5,r:1,img:"img/we_pole_homa.webp"},{n:"쉼터의 이야기꾼",s:4,r:5,img:"img/we_pole_aoandon.webp"},{n:"화박연",s:5,r:1,img:"img/we_pole_morax.webp"}],
@@ -266,7 +276,7 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
      passives:[{n:"밥이 보약",img:"img/escoffier_t3.webp",d:"원소폭발 후 9초 동안 1초마다 필드 위 캐릭터의 HP를 회복합니다 (에스코피에 공격력의 138.24%)."},{n:"영감의 조미료",img:"img/escoffier_t4.webp",d:"파티에 물·얼음 캐릭터가 1/2/3/4명이면 E·Q 명중 시 적의 물·얼음 내성이 5/10/15/55% 감소합니다."}],
      teamNote:"나선 비경 12층(7.2, 2026.11.16~12.16 회차)에서 많이 쓰인 순서입니다. AZA.GG 통계(표본 약 80%가 한국 서버) 기준입니다.",
      teams:[{n:"산드로네 별 초전도",tag:"",d:"산드로네가 메인 딜, 야에 미코가 번개, 오데트·에스코피에가 얼음과 회복·내성 감소를 맡습니다.",m:[["산드로네","img/c_sandrone.webp",5,"메인 딜"],["에스코피에","img/escoffier.webp",5,"서브 딜·회복"],["오데트","img/odette.webp",5,"얼음 서포터"],["야에 미코","img/c_yae.webp",5,"서브 딜"]]},{n:"스커크 빙결",tag:"",d:"스커크가 메인 딜, 푸리나·보댜니차가 버프, 에스코피에가 서브 딜·회복·내성 감소를 맡습니다.",m:[["스커크","img/c_skirk.webp",5,"메인 딜"],["에스코피에","img/escoffier.webp",5,"서브 딜·회복"],["푸리나","img/c_furina.webp",5,"서포터"],["보댜니차","img/c_vodyanitsa.webp",5,"서포터"]]},{n:"산드로네·알료샤",tag:"",d:"야에 미코 대신 알료샤를 넣은 산드로네 별 초전도 파티입니다.",m:[["산드로네","img/c_sandrone.webp",5,"메인 딜"],["에스코피에","img/escoffier.webp",5,"서브 딜·회복"],["오데트","img/odette.webp",5,"얼음 서포터"],["알료샤","img/c_alyosha.webp",4,"서브 딜"]]}]},
-    {id:"mavuika",n:"마비카",s:5,photo:"img/mavuika.webp",
+    {id:"mavuika",n:"마비카",s:5,nation:"나타",photo:"img/mavuika.webp",
      art:"img/mavuika_art.webp",
      info:[["신의 심장","불"],["무기","양손검"]],
      weapons:[{n:"타오르는 천 개의 태양",s:5,r:1,img:"img/we_claymore_radiancesword.webp"},{n:"늑대의 말로",s:5,r:1,img:"img/we_claymore_wolfmound.webp"},{n:"이무기 검",s:4,r:1,img:"img/we_claymore_kione.webp"},{n:"파도 그림자 대검",s:4,r:5,img:"img/we_claymore_vorpal.webp"},{n:"꽃 장식 대검",s:4,r:5,img:"img/we_claymore_fleurfair.webp"},{n:"대지를 울리는 자",s:4,r:5,img:"img/we_claymore_isikhulu.webp"}],
@@ -279,7 +289,7 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
      passives:[{n:"타오르는 꽃의 선물",img:"img/mavuika_t3.webp",d:"파티원이 「밤혼 발산」을 발동하면 마비카의 공격력이 30% 증가합니다 (10초)."},{n:"「키온고지」",img:"img/mavuika_t4.webp",d:"원소폭발 후 전의 1pt당 필드 위 캐릭터의 피해가 0.2% 증가합니다 (최대 40%, 20초 동안 점차 감소)."}],
      teamNote:"나선 비경 12층(7.2, 2026.11.16~12.16 회차)에서 많이 쓰인 순서입니다. AZA.GG 통계(표본 약 80%가 한국 서버) 기준입니다.",
      teams:[{n:"녹기 파티",tag:"",d:"시틀라리가 얼음 부착과 내성 감소, 실로닌·베넷이 버프를 맡아 마비카의 녹기 딜을 끌어올립니다.",m:[["마비카","img/mavuika.webp",5,"메인 딜"],["시틀라리","img/c_citlali.webp",5,"얼음 서포터"],["실로닌","img/c_xilonen.webp",5,"서포터"],["베넷","img/c_bennett.webp",4,"버프·회복"]]},{n:"니콜 녹기 파티",tag:"",d:"베넷 대신 니콜로 공격력 버프를 주는 녹기 파티입니다.",m:[["마비카","img/mavuika.webp",5,"메인 딜"],["니콜","img/nicole.webp",5,"공격력 버프"],["시틀라리","img/c_citlali.webp",5,"얼음 서포터"],["실로닌","img/c_xilonen.webp",5,"서포터"]]},{n:"바레사 과부하",tag:"",d:"바레사가 메인 딜, 마비카가 불 서브 딜, 얀사·슈브르즈가 버프를 맡는 과부하 파티입니다.",m:[["바레사","img/c_varesa.webp",5,"메인 딜"],["마비카","img/mavuika.webp",5,"서브 딜"],["얀사","img/iansan.webp",4,"공격력 버프"],["슈브르즈","img/c_chevreuse.webp",4,"서포터"]]}]},
-    {id:"ororon",n:"올로룬",s:4,photo:"img/ororon.webp",
+    {id:"ororon",n:"올로룬",s:4,nation:"나타",photo:"img/ororon.webp",
      art:"img/ororon_art.webp",
      info:[["신의 심장","번개"],["무기","활"]],
      weapons:[{n:"종말 탄식의 노래",s:5,r:1,img:"img/we_bow_widsith.webp"},{n:"극지의 별",s:5,r:1,img:"img/we_bow_worldbane.webp"},{n:"약수",s:5,r:1,img:"img/we_bow_kirin.webp"},{n:"페보니우스 활",s:4,r:5,img:"img/we_bow_zephyrus.webp"},{n:"절현",s:4,r:5,img:"img/we_bow_troupe.webp"},{n:"사슬 파괴자",s:4,r:5,img:"img/we_bow_isikhulu.webp"}],
@@ -292,7 +302,7 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
      passives:[{n:"밤그늘의 공감각",img:"img/ororon_t3.webp",d:"파티원의 「밤혼 발산」과 물·번개 원소 공격으로 밤혼을 모으고, 감전 반응 등이 일어나면 이를 소모해 추가 효과를 냅니다."},{n:"영혼 형상 촉매",img:"img/ororon_t4.webp",d:"E 명중 후 15초 동안 필드 위 캐릭터의 일반·강·낙하 공격이 명중하면 원소 에너지를 3pt 회복합니다 (최대 3회)."}],
      teamNote:"나선 비경 12층(7.2, 2026.11.16~12.16 회차)에서 쓰인 파티를 맨 위에 두고, 그 아래는 공략 추천 파티입니다. AZA.GG 통계(표본 약 80%가 한국 서버) 기준입니다.",
      teams:[{n:"마비카 과부하",tag:"",d:"마비카가 메인 딜, 올로룬이 번개 서브 딜, 얀사·슈브르즈가 버프를 맡습니다. 12층 기록이 1건뿐이라 참고용입니다.",m:[["마비카","img/mavuika.webp",5,"메인 딜"],["올로룬","img/ororon.webp",4,"서브 딜"],["얀사","img/iansan.webp",4,"공격력 버프"],["슈브르즈","img/c_chevreuse.webp",4,"서포터"]]},{n:"클로린드 감전",tag:"공략 추천",d:"클로린드가 메인 딜, 야란이 물 부착, 카즈하가 확산 버프를 맡고 올로룬이 번개 서브 딜을 넣습니다.",m:[["클로린드","img/c_clorinde.webp",5,"메인 딜"],["올로룬","img/ororon.webp",4,"서브 딜"],["야란","img/c_yelan.webp",5,"서브 딜"],["카에데하라 카즈하","img/c_kazuha.webp",5,"서포터"]]},{n:"차스카 다중 반응",tag:"공략 추천",d:"차스카가 메인 딜을 맡고, 올로룬이 번개 원소와 밤혼 버프를 더해 줍니다.",m:[["차스카","img/c_chasca.webp",5,"메인 딜"],["올로룬","img/ororon.webp",4,"서브 딜"],["푸리나","img/c_furina.webp",5,"서포터"],["베넷","img/c_bennett.webp",4,"버프·회복"]]}]},
-    {id:"iansan",n:"얀사",s:4,photo:"img/iansan.webp",
+    {id:"iansan",n:"얀사",s:4,nation:"나타",photo:"img/iansan.webp",
      art:"img/iansan_art.webp",
      info:[["신의 심장","번개"],["무기","장병기"]],
      weapons:[{n:"페보니우스 장창",s:4,r:5,img:"img/we_pole_zephyrus.webp"},{n:"쉼터의 이야기꾼",s:4,r:5,img:"img/we_pole_aoandon.webp"},{n:"천공의 마루",s:5,r:1,img:"img/we_pole_dvalin.webp"},{n:"식재",s:5,r:1,img:"img/we_pole_santika.webp"},{n:"예초의 번개",s:5,r:1,img:"img/we_pole_narukami.webp"}],
@@ -305,7 +315,7 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
      passives:[{n:"근력 운동",img:"img/iansan_t3.webp",d:"「낙뢰파」 명중 후 15초 동안 얀사의 공격력이 20% 증가하고, 운동량 측정기의 밤혼 회복량이 늘어납니다."},{n:"운동량 테스트",img:"img/iansan_t4.webp",d:"파티원이 「밤혼 발산」을 발동하면 10초 동안 얀사가 밤혼을 회복할 때마다 필드 위 캐릭터의 HP를 회복합니다 (공격력의 60%)."}],
      teamNote:"나선 비경 12층(7.2, 2026.11.16~12.16 회차)에서 쓰인 파티를 맨 위에 두고, 그 아래는 공략 추천 파티입니다. AZA.GG 통계(표본 약 80%가 한국 서버) 기준입니다.",
      teams:[{n:"바레사 과부하",tag:"",d:"바레사가 메인 딜, 마비카가 불 서브 딜, 얀사·슈브르즈가 버프를 맡는 과부하 파티입니다.",m:[["바레사","img/c_varesa.webp",5,"메인 딜"],["얀사","img/iansan.webp",4,"공격력 버프"],["마비카","img/mavuika.webp",5,"서브 딜"],["슈브르즈","img/c_chevreuse.webp",4,"서포터"]]},{n:"바레사 파티",tag:"공략 추천",d:"바레사가 메인 딜을 맡고, 얀사가 공격력 버프, 푸리나·한운이 피해 버프를 더합니다.",m:[["바레사","img/c_varesa.webp",5,"메인 딜"],["얀사","img/iansan.webp",4,"공격력 버프"],["푸리나","img/c_furina.webp",5,"서포터"],["한운","img/c_xianyun.webp",5,"서포터"]]},{n:"마비카 파티",tag:"공략 추천",d:"마비카에게 공격력 버프와 밤혼 발산을 더해 주는 파티입니다.",m:[["마비카","img/mavuika.webp",5,"메인 딜"],["얀사","img/iansan.webp",4,"공격력 버프"],["시틀라리","img/c_citlali.webp",5,"얼음 서포터"],["베넷","img/c_bennett.webp",4,"버프·회복"]]}]},
-    {id:"xiao",n:"소",s:5,photo:"img/xiao.webp",
+    {id:"xiao",n:"소",s:5,nation:"리월",photo:"img/xiao.webp",
      art:"img/xiao_art.webp",
      info:[["신의 심장","바람"],["무기","장병기"]],
      weapons:[{n:"화박연",s:5,r:1,img:"img/we_pole_morax.webp"},{n:"호마의 지팡이",s:5,r:1,img:"img/we_pole_homa.webp"},{n:"결투의 창",s:4,r:1,img:"img/we_pole_gladiator.webp"},{n:"흑암창",s:4,r:1,img:"img/we_pole_blackrock.webp"},{n:"천공의 마루",s:5,r:1,img:"img/we_pole_dvalin.webp"}],
@@ -318,7 +328,7 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
      passives:[{n:"항마·평요대성",img:"img/xiao_t3.webp",d:"원소폭발 중 주는 모든 피해가 5% 증가하고, 3초마다 5%씩 더 증가합니다 (최대 25%)."},{n:"괴겁·국토연진",img:"img/xiao_t4.webp",d:"원소전투 스킬 발동 후 7초 동안 원소전투 스킬 피해가 15% 증가합니다 (최대 3중첩)."}],
      teamNote:"이번 회차 나선 비경 12층 통계(AZA.GG)에는 사용 기록이 없어서 공략 추천 파티로 보여 드립니다.",
      teams:[{n:"하이퍼 캐리",tag:"공략 추천",d:"파루잔이 바람 피해 버프와 내성 감소, 한운이 낙하 공격 버프, 푸리나가 피해 버프를 맡습니다.",m:[["소","img/xiao.webp",5,"메인 딜"],["파루잔","img/c_faruzan.webp",4,"바람 버프"],["한운","img/c_xianyun.webp",5,"낙하 버프"],["푸리나","img/c_furina.webp",5,"서포터"]]},{n:"보호막 파티",tag:"공략 추천",d:"종려의 보호막으로 끊김 없이 낙하 공격을 이어 가는 파티입니다.",m:[["소","img/xiao.webp",5,"메인 딜"],["파루잔","img/c_faruzan.webp",4,"바람 버프"],["종려","img/c_zhongli.webp",5,"보호막"],["베넷","img/c_bennett.webp",4,"버프·회복"]]}]},
-    {id:"odette",n:"오데트",s:5,photo:"img/odette.webp",
+    {id:"odette",n:"오데트",s:5,nation:"스네즈나야",photo:"img/odette.webp",
      art:"img/odette_art.webp",
      info:[["신의 심장","얼음"],["무기","한손검"]],
      weaponNote:"연한 노란색 막대는 개인 DPS 기준입니다. 반암결록은 파티 DPS에서 차이가 나서 순위가 낮지만, 개인 DPS는 전용 무기와 큰 차이가 없습니다.",
@@ -332,7 +342,7 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
      passives:[{n:"봄의 제전",img:"img/odette_t3.webp",d:"눈 그림자를 소환할 때 광채를 4스택 추가로 획득합니다."},{n:"진실의 애가",img:"img/odette_t4.webp",d:"공격력이 1000을 넘으면 초과 100pt마다 별빛 반응 피해에 1.5% 추가 피해 (최대 30%)."},{n:"별빛 축복·춤추는 은빛 여명",img:"img/odette_t5.webp",d:"초전도·얼음 확산이 별 초전도·별 확산으로 바뀌고, 오데트 공격력 100pt당 해당 반응 기본 피해가 0.7% 증가합니다 (최대 14%)."}],
      teamNote:"나선 비경 12층(7.2, 2026.11.16~12.16 회차)에서 많이 쓰인 순서입니다. AZA.GG 통계(표본 약 80%가 한국 서버) 기준입니다.",
      teams:[{n:"산드로네·보댜니차",tag:"",d:"산드로네가 메인 딜, 야에 미코가 번개, 오데트·보댜니차가 얼음과 버프를 맡는 가장 많이 쓰이는 파티입니다.",m:[["산드로네","img/c_sandrone.webp",5,"메인 딜"],["오데트","img/odette.webp",5,"얼음 서포터"],["야에 미코","img/c_yae.webp",5,"서브 딜"],["보댜니차","img/c_vodyanitsa.webp",5,"서포터"]]},{n:"베스나 별 확산",tag:"",d:"베스나가 별 확산 딜을 넣고, 오데트가 얼음, 보댜니차·파루잔이 버프를 맡습니다.",m:[["베스나","img/vesna.webp",5,"메인 딜"],["오데트","img/odette.webp",5,"얼음 서포터"],["보댜니차","img/c_vodyanitsa.webp",5,"서포터"],["파루잔","img/c_faruzan.webp",4,"바람 버프"]]},{n:"산드로네·치치",tag:"",d:"보댜니차 대신 치치로 회복을 챙기는 산드로네 파티입니다.",m:[["산드로네","img/c_sandrone.webp",5,"메인 딜"],["오데트","img/odette.webp",5,"얼음 서포터"],["야에 미코","img/c_yae.webp",5,"서브 딜"],["치치","img/c_qiqi.webp",5,"회복"]]}]},
-    {id:"vesna",n:"베스나",s:5,photo:"img/vesna.webp",
+    {id:"vesna",n:"베스나",s:5,nation:"스네즈나야",photo:"img/vesna.webp",
      art:"img/vesna_art.webp",
      info:[["신의 심장","바람"],["무기","한손검"]],
      weapons:[{n:"나비의 우화",s:5,r:1,img:"img/we_sword_samosvist.webp"},{n:"새순",s:4,r:5,img:"img/we_sword_spikedstake.webp"},{n:"불꽃의 인도자",s:4,r:5,img:"img/we_sword_glintstonesword.webp"},{n:"은강검",s:4,r:5,img:"img/we_sword_fajian.webp"},{n:"잎을 가르는 빛",s:5,r:1,img:"img/we_sword_ayus.webp"}],
@@ -345,7 +355,7 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
      passives:[{n:"의전·봄의 행진",img:"img/vesna_t3.webp",d:"바람검 또는 원소폭발 후 「엄숙」을 1스택 얻고, 스택마다 영검 피해가 10% 증가합니다 (최대 6스택)."},{n:"규정·겨울의 꽃바람",img:"img/vesna_t4.webp",d:"파티의 얼음·바람 캐릭터 1명당 공격력 6%, 그 외 캐릭터 1명당 원소 마스터리 25pt가 증가합니다."},{n:"별빛 축복·봄의 확산",img:"img/vesna_t5.webp",d:"얼음 확산이 별 확산으로 바뀌고, 베스나 공격력 100pt당 별 확산 기본 피해가 0.7% 증가합니다 (최대 14%)."}],
      teamNote:"나선 비경 12층(7.2, 2026.11.16~12.16 회차)에서 많이 쓰인 순서입니다. AZA.GG 통계(표본 약 80%가 한국 서버) 기준입니다.",
      teams:[{n:"파루잔 별 확산",tag:"",d:"오데트가 얼음, 보댜니차·파루잔이 버프를 맡아 베스나의 별 확산을 돌리는 가장 많이 쓰이는 파티입니다.",m:[["베스나","img/vesna.webp",5,"메인 딜"],["오데트","img/odette.webp",5,"얼음 서포터"],["보댜니차","img/c_vodyanitsa.webp",5,"서포터"],["파루잔","img/c_faruzan.webp",4,"바람 버프"]]},{n:"디오나 별 확산",tag:"",d:"파루잔 대신 디오나로 보호막과 얼음 부착을 더한 구성입니다.",m:[["베스나","img/vesna.webp",5,"메인 딜"],["오데트","img/odette.webp",5,"얼음 서포터"],["보댜니차","img/c_vodyanitsa.webp",5,"서포터"],["디오나","img/c_diona.webp",4,"얼음·보호막"]]},{n:"여행자 별 확산",tag:"",d:"파루잔 대신 얼음 여행자로 얼음 부착을 채운 구성입니다.",m:[["베스나","img/vesna.webp",5,"메인 딜"],["오데트","img/odette.webp",5,"얼음 서포터"],["보댜니차","img/c_vodyanitsa.webp",5,"서포터"],["여행자(얼음)","img/c_traveler.webp",5,"얼음 부착"]]}]},
-    {id:"durin",n:"두린",s:5,photo:"img/durin.webp",
+    {id:"durin",n:"두린",s:5,nation:"몬드",photo:"img/durin.webp",
      art:"img/durin_art.webp",
      info:[["신의 심장","불"],["무기","한손검"]],
      weapons:[{n:"검은 침식",s:5,r:1,img:"img/we_sword_motsognir.webp"},{n:"늑대 송곳니",s:4,r:5,img:"img/we_sword_boreas.webp"},{n:"용의 포효",s:4,r:5,img:"img/we_sword_rockkiller.webp"},{n:"달을 엮는 자의 새벽빛",s:4,r:5,img:"img/we_sword_miekka.webp"},{n:"반암결록",s:5,r:1,img:"img/we_sword_morax.webp"},{n:"안개를 가르는 회광",s:5,r:1,img:"img/we_sword_narukami.webp"},{n:"해연의 피날레",s:4,r:5,img:"img/we_sword_vorpal.webp"}],
@@ -358,7 +368,7 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
      passives:[{n:"신성한 빛의 공식",img:"img/durin_t3.webp",d:"백염룡: 파티가 연소·과부하 등 불 반응 후 적의 불 원소 내성과 반응 원소 내성 20% 감소. 흑염룡: 두린의 증발·융해 피해 40% 증가."},{n:"검은 혼돈의 구조",img:"img/durin_t4.webp",d:"원소폭발 후 20초 동안 용의 공격이 공격력 100pt당 3% 추가 피해를 줍니다 (최대 75%)."},{n:"마녀의 전야제·승화의 찬가",img:"img/durin_t5.webp",d:"마도 캐릭터가 2명 이상이면 「신성한 빛의 공식」의 효과가 75% 증가합니다."}],
      teamNote:"나선 비경 12층(7.2, 2026.11.16~12.16 회차)에서 많이 쓰인 순서입니다. AZA.GG 통계(표본 약 80%가 한국 서버) 기준입니다.",
      teams:[{n:"니콜 마도 파티",tag:"",d:"바르카가 메인 딜, 니콜이 공격력 버프, 두린·프루네가 서브 딜과 서포트를 맡는 마도 하이퍼캐리 파티입니다.",m:[["바르카","img/c_varka.webp",5,"메인 딜"],["두린","img/durin.webp",5,"서브 딜"],["니콜","img/nicole.webp",5,"공격력 버프"],["프루네","img/c_prune.webp",4,"서포터"]]},{n:"바레사 과부하",tag:"",d:"바레사가 메인 딜, 두린이 불 서브 딜, 니콜·슈브르즈가 버프를 맡습니다.",m:[["바레사","img/c_varesa.webp",5,"메인 딜"],["두린","img/durin.webp",5,"서브 딜"],["니콜","img/nicole.webp",5,"공격력 버프"],["슈브르즈","img/c_chevreuse.webp",4,"서포터"]]},{n:"아를레키노 과부하",tag:"",d:"아를레키노가 메인 딜, 두린·피슬이 서브 딜, 슈브르즈가 과부하 버프를 맡습니다.",m:[["아를레키노","img/c_arlecchino.webp",5,"메인 딜"],["두린","img/durin.webp",5,"서브 딜"],["피슬","img/c_fischl.webp",4,"서브 딜"],["슈브르즈","img/c_chevreuse.webp",4,"서포터"]]}]},
-    {id:"nicole",n:"니콜",s:5,photo:"img/nicole.webp",
+    {id:"nicole",n:"니콜",s:5,nation:"기타",photo:"img/nicole.webp",
      art:"img/nicole_art.webp",
      info:[["신의 심장","불"],["무기","법구"]],
      weapons:[{n:"일곱빛 계시",s:5,r:1,img:"img/we_catalyst_fairygarden.webp"},{n:"천공의 두루마리",s:5,r:1,img:"img/we_catalyst_dvalin.webp"},{n:"순수한 달빛 물결",s:4,r:5,img:"img/we_catalyst_vorpal.webp"},{n:"맹세의 눈동자",s:4,r:5,img:"img/we_catalyst_jyanome.webp"},{n:"드래곤 슬레이어 영웅담",s:3,r:5,img:"img/we_catalyst_pulpfic.webp"}],
@@ -370,7 +380,124 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
      talentNote:"원소전투 스킬(E)을 가장 먼저 올리세요.",
      passives:[{n:"나눔",img:"img/nicole_t3.webp",d:"E 후 20초 동안 필드 위 캐릭터가 3초 머물면 버프가 「축성의 인도」로 승급되어 공격력이 300pt 더 오릅니다. 마도 캐릭터는 바로 승급됩니다."},{n:"선행",img:"img/nicole_t4.webp",d:"필드 위 캐릭터의 원소 피해가 명중하면 니콜 자신의 버프도 「축성의 인도」로 승급됩니다 (8초)."},{n:"마녀의 전야제·어둠 속의 빛",img:"img/nicole_t5.webp",d:"마도 캐릭터가 2명 이상이면 마도 캐릭터의 「비밀 환영」 피해가 니콜 공격력의 300%만큼 증가합니다."}],
      teamNote:"마도 하이퍼캐리 파티를 1순위로 올렸고, 나머지는 나선 비경 12층(7.2, 2026.11.16~12.16 회차)에서 많이 쓰인 순서입니다. AZA.GG 통계(표본 약 80%가 한국 서버) 기준입니다.",
-     teams:[{n:"마도 하이퍼캐리",tag:"",d:"바르카가 메인 딜을 맡고, 니콜이 공격력 버프, 두린·프루네가 서브 딜과 서포트를 맡습니다.",m:[["바르카","img/c_varka.webp",5,"메인 딜"],["니콜","img/nicole.webp",5,"공격력 버프"],["두린","img/durin.webp",5,"서브 딜"],["프루네","img/c_prune.webp",4,"서포터"]]},{n:"산드로네 별 초전도",tag:"",d:"산드로네가 메인 딜, 야에 미코가 번개, 오데트가 얼음, 니콜이 공격력 버프를 맡습니다.",m:[["산드로네","img/c_sandrone.webp",5,"메인 딜"],["니콜","img/nicole.webp",5,"공격력 버프"],["오데트","img/odette.webp",5,"얼음 서포터"],["야에 미코","img/c_yae.webp",5,"서브 딜"]]},{n:"마비카 녹기",tag:"",d:"마비카가 메인 딜, 시틀라리·실로닌이 서포트, 니콜이 공격력 버프를 맡습니다.",m:[["마비카","img/mavuika.webp",5,"메인 딜"],["니콜","img/nicole.webp",5,"공격력 버프"],["시틀라리","img/c_citlali.webp",5,"얼음 서포터"],["실로닌","img/c_xilonen.webp",5,"서포터"]]}]}
+     teams:[{n:"마도 하이퍼캐리",tag:"",d:"바르카가 메인 딜을 맡고, 니콜이 공격력 버프, 두린·프루네가 서브 딜과 서포트를 맡습니다.",m:[["바르카","img/c_varka.webp",5,"메인 딜"],["니콜","img/nicole.webp",5,"공격력 버프"],["두린","img/durin.webp",5,"서브 딜"],["프루네","img/c_prune.webp",4,"서포터"]]},{n:"산드로네 별 초전도",tag:"",d:"산드로네가 메인 딜, 야에 미코가 번개, 오데트가 얼음, 니콜이 공격력 버프를 맡습니다.",m:[["산드로네","img/c_sandrone.webp",5,"메인 딜"],["니콜","img/nicole.webp",5,"공격력 버프"],["오데트","img/odette.webp",5,"얼음 서포터"],["야에 미코","img/c_yae.webp",5,"서브 딜"]]},{n:"마비카 녹기",tag:"",d:"마비카가 메인 딜, 시틀라리·실로닌이 서포트, 니콜이 공격력 버프를 맡습니다.",m:[["마비카","img/mavuika.webp",5,"메인 딜"],["니콜","img/nicole.webp",5,"공격력 버프"],["시틀라리","img/c_citlali.webp",5,"얼음 서포터"],["실로닌","img/c_xilonen.webp",5,"서포터"]]}]},
+    {id:"flins",n:"플린스",s:5,nation:"노드크라이",photo:"img/flins.webp",
+     art:"img/flins_art.webp",
+     info:[["신의 심장","번개"],["무기","장병기"]],
+     weapons:[{n:"피로 물든 성",s:5,r:1,img:"img/we_pole_tummalyhty.webp"},{n:"화박연",s:5,r:1,img:"img/we_pole_morax.webp"},{n:"채굴의 삽",s:4,r:5,img:"img/we_pole_ilmarinen.webp"},{n:"결투의 창",s:4,r:1,img:"img/we_pole_gladiator.webp"},{n:"호마의 지팡이",s:5,r:1,img:"img/we_pole_homa.webp"},{n:"적색 사막의 지팡이",s:5,r:1,img:"img/we_pole_deshret.webp"}],
+     artifacts:[{n:"하늘 경계가 드러난 밤",s:5,img:"img/rs_15041_4.webp",sets:[["2세트","원소 마스터리+80pt"],["4세트","주변에 있는 파티 내 캐릭터가 달빛 반응 발동 시, 장착 캐릭터가 필드 위에 있을 경우 4초 동안 지속되는 「월광·음모」 효과를 획득한다: 파티의 달빛 징조가 초승/보름인 경우, 치명타 확률이 15%/30% 증가한다. 파티 내 캐릭터가 서로 다른 「월광」 효과를 1개 보유할 때마다, 파티 내 모든 캐릭터가 발동한 달빛 반응으로 주는 피해가 10% 증가한다. 「월광」으로 생성된 효과는 중첩되지 않는다"]]}],
+     mains:[["시계","공격력%","img/rs_15041_5.webp"],["성배","공격력%","img/rs_15041_1.webp"],["왕관","치명타 피해 / 확률","img/rs_15041_3.webp"]],
+     stats:[["공격력","2000","2400 이상"],["치명타 확률","60%","70%"],["치명타 피해","150%","200%"],["원소 충전 효율","120%","140%"]],
+     statNote:"공격력 2000이면 「푸른불의 속삭임」 원소 마스터리 증가(최대 160pt)와 달 감전 기본 피해 증가(최대 14%)가 모두 최대치가 됩니다. 원소 마스터리보다 공격력과 치명타가 중요하고, 원소 충전 효율은 전용 무기가 없을 때 130~140%가 기준입니다.",
+     talents:[{pri:1,type:"원소폭발 (Q)",n:"고대 예법·밤의 손님",img:"img/flins_t3.webp",d:"번개 원소 범위 피해와 함께 달 감전 피해를 여러 번 주는 플린스 딜의 핵심입니다."},{pri:2,type:"원소전투 스킬 (E)",n:"고대 율법·등불의 신비",img:"img/flins_t1.webp",d:"푸른불 모드로 바뀌어 공격이 번개 원소가 되고, 특수 스킬 「북국의 장창」을 쓸 수 있습니다."},{pri:3,type:"일반 공격",n:"호위 마창",img:"img/flins_t0.webp",d:"창으로 최대 5번 공격합니다. 비중이 낮아 가장 나중에 올립니다."}],
+     talentNote:"원소폭발(Q)을 가장 먼저 올리세요.",
+     passives:[{n:"한겨울 교향곡",img:"img/flins_t4.webp",d:"달빛 징조가 보름이면 플린스의 달 감전 피해가 20% 증가합니다."},{n:"푸른불의 속삭임",img:"img/flins_t5.webp",d:"원소 마스터리가 공격력의 8%만큼 증가합니다 (최대 160pt)."},{n:"달빛 징조의 축복·구시대의 비밀",img:"img/flins_t6.webp",d:"감전이 달 감전으로 바뀌고, 공격력 100pt당 달 감전 기본 피해가 0.7% 증가합니다 (최대 14%). 파티의 달빛 징조가 1레벨 오릅니다."}],
+     teamNote:"나선 비경 12층(7.2, 2026.11.16~12.16 회차)에서 많이 쓰인 순서입니다. AZA.GG 통계(표본 약 80%가 한국 서버) 기준입니다.",
+     teams:[{n:"콜롬비나·응광",tag:"",d:"콜롬비나와 이네파가 달 감전을 받치고, 응광이 바위 서포트를 맡는 가장 많이 쓰이는 파티입니다.",m:[["플린스","img/flins.webp",5,"메인 딜"],["이네파","img/ineffa.webp",5,"서브 딜·보호막"],["콜롬비나","img/c_columbina.webp",5,"서포터"],["응광","img/c_ningguang.webp",4,"서포터"]]},{n:"콜롬비나·실로닌",tag:"",d:"응광 대신 실로닌으로 내성 감소를 더한 구성입니다.",m:[["플린스","img/flins.webp",5,"메인 딜"],["이네파","img/ineffa.webp",5,"서브 딜·보호막"],["콜롬비나","img/c_columbina.webp",5,"서포터"],["실로닌","img/c_xilonen.webp",5,"서포터"]]},{n:"콜롬비나·노엘",tag:"",d:"응광 대신 노엘을 넣은 구성입니다.",m:[["플린스","img/flins.webp",5,"메인 딜"],["이네파","img/ineffa.webp",5,"서브 딜·보호막"],["콜롬비나","img/c_columbina.webp",5,"서포터"],["노엘","img/c_noelle.webp",4,"서포터"]]}]},
+    {id:"ineffa",n:"이네파",s:5,nation:"노드크라이",photo:"img/ineffa.webp",
+     art:"img/ineffa_art.webp",
+     info:[["신의 심장","번개"],["무기","장병기"]],
+     weapons:[{n:"파멸의 빛고리",s:5,r:1,img:"img/we_pole_perdix.webp"},{n:"채굴의 삽",s:4,r:5,img:"img/we_pole_ilmarinen.webp"},{n:"협만의 노래",s:4,r:5,img:"img/we_pole_shanty.webp"},{n:"결투의 창",s:4,r:1,img:"img/we_pole_gladiator.webp"},{n:"화박연",s:5,r:1,img:"img/we_pole_morax.webp"},{n:"호마의 지팡이",s:5,r:1,img:"img/we_pole_homa.webp"}],
+     artifacts:[{n:"샛별과 달의 여명",s:5,img:"img/rs_15043_4.webp",sets:[["2세트","원소 마스터리+80pt"],["4세트","장착 캐릭터가 대기 상태일 경우, 주는 달빛 반응 피해가 20% 증가한다. 파티의 달빛 징조 레벨이 최소 보름일 경우, 주는 달빛 반응 피해가 40% 더 증가한다. 상술한 효과는 장착 캐릭터가 필드에 등장 후 3초가 지나면 사라진다"]]},{n:"달을 엮는 밤노래",s:5,img:"img/rs_15042_4.webp",sets:[["2세트","원소 충전 효율+20%"],["4세트","원소 피해를 줄 시, 8초 동안 지속되는 「월광·신앙」 효과를 획득한다: 파티의 달빛 징조가 초승/보름인 경우, 파티 내 모든 캐릭터의 원소 마스터리가 60pt/120pt 증가한다. 상술한 효과는 장착 캐릭터가 대기 상태일 때도 발동한다. 파티 내 캐릭터가 서로 다른 「월광」 효과를 1개 보유할 때마다, 파티 내 모든 캐릭터가 발동한 달빛 반응으로 주는 피해가 10% 증가한다. 「월광」으로 생성된 효과는 중첩되지 않는다"]]},{n:"도금된 꿈",s:5,img:"img/rs_15026_4.webp",sets:[["2세트","원소 마스터리+80pt"],["4세트","원소 반응 발동 후 8초 동안 파티 내 다른 캐릭터의 원소 타입에 따라 장착 캐릭터가 강화 효과를 받는다: 파티 내 장착 캐릭터와 동일한 원소 타입의 캐릭터가 1명 존재할 때마다 공격력이 14% 증가한다. 파티 내 장착 캐릭터와 다른 원소 타입의 캐릭터가 1명 존재할 때마다 원소 마스터리가 50pt 증가한다. 해당 효과는 각각 최대 3명의 캐릭터까지 계산한다. 해당 효과는 8초마다 최대 1회 발동된다. 장착 캐릭터가 대기 상태일 때도 해당 효과는 발동된다"]]},{n:"견고한 천암",s:5,img:"img/rs_15017_4.webp",sets:[["2세트","HP+20%"],["4세트","원소전투 스킬이 적을 명중하면 파티 내 주변 모든 캐릭터의 공격력이 20% 증가하고, 보호막 강화 효과가 30% 증가한다. 지속 시간: 3초. 해당 효과는 0.5초마다 최대 1회 발동되며, 해당 성유물을 장착한 캐릭터가 대기 상태일 때도 발동된다"]]}],
+     mains:[["시계","공격력%","img/rs_15043_5.webp"],["성배","공격력%","img/rs_15043_1.webp"],["왕관","치명타 피해 / 확률","img/rs_15043_3.webp"]],
+     stats:[["공격력","2000","2500 이상"],["치명타 확률","60%","70%"],["치명타 피해","120%","160%"]],
+     statNote:"공격력 2000이면 달 감전 기본 피해 증가(최대 14%)가 최대치가 되고, 원소폭발의 원소 마스터리 버프도 공격력에 비례합니다. 원소 충전 효율은 공략마다 의견이 갈려서 파티에 맞춰 조절하세요.",
+     talents:[{pri:1,type:"원소전투 스킬 (E)",n:"정화 모드·반송파",img:"img/ineffa_t1.webp",d:"번개 원소 피해와 함께 보호막을 펼치고, 「비르지타」를 소환해 계속 공격합니다."},{pri:2,type:"원소폭발 (Q)",n:"지고한 율령·광역 소탕",img:"img/ineffa_t3.webp",d:"비르지타의 로켓 펀치로 번개 원소 범위 피해를 주고, 파티의 원소 마스터리를 올립니다."},{pri:3,type:"일반 공격",n:"회전 청소법",img:"img/ineffa_t0.webp",d:"창으로 최대 4번 공격합니다. 대기 상태로 쓰는 경우가 많아 가장 나중에 올립니다."}],
+     talentNote:"보호막과 비르지타가 원소전투 스킬(E)에 있어서 E를 가장 먼저 올리세요.",
+     passives:[{n:"오버클럭",img:"img/ineffa_t4.webp",d:"달 감전 번개구름 근처에서 비르지타가 추가로 1회 공격합니다 (공격력의 65%, 달 감전 피해)."},{n:"광역 재구축 프로토콜",img:"img/ineffa_t5.webp",d:"원소폭발 시 20초 동안 이네파와 필드 위 캐릭터의 원소 마스터리가 이네파 공격력의 6%만큼 증가합니다."},{n:"달빛 징조의 축복·중계기",img:"img/ineffa_t6.webp",d:"감전이 달 감전으로 바뀌고, 공격력 100pt당 달 감전 기본 피해가 0.7% 증가합니다 (최대 14%). 파티의 달빛 징조가 1레벨 오릅니다."}],
+     teamNote:"나선 비경 12층(7.2, 2026.11.16~12.16 회차)에서 많이 쓰인 순서입니다. AZA.GG 통계(표본 약 80%가 한국 서버) 기준입니다.",
+     teams:[{n:"콜롬비나·나비아",tag:"",d:"콜롬비나·실로닌·나비아와 함께 쓰는 가장 많이 쓰이는 파티입니다.",m:[["이네파","img/ineffa.webp",5,"서브 딜·보호막"],["콜롬비나","img/c_columbina.webp",5,"서포터"],["실로닌","img/c_xilonen.webp",5,"서포터"],["나비아","img/c_navia.webp",5,"메인 딜"]]},{n:"자백 달 결정",tag:"",d:"자백이 메인 딜, 린네아·콜롬비나가 서포트하고 이네파가 보호막을 맡습니다.",m:[["자백","img/zibai.webp",5,"메인 딜"],["린네아","img/linnea.webp",5,"서포터"],["콜롬비나","img/c_columbina.webp",5,"서포터"],["이네파","img/ineffa.webp",5,"보호막"]]},{n:"플린스 달 감전",tag:"",d:"플린스가 메인 딜, 이네파가 서브 딜과 보호막을 맡습니다.",m:[["플린스","img/flins.webp",5,"메인 딜"],["이네파","img/ineffa.webp",5,"서브 딜·보호막"],["콜롬비나","img/c_columbina.webp",5,"서포터"],["응광","img/c_ningguang.webp",4,"서포터"]]}]},
+    {id:"linnea",n:"린네아",s:5,nation:"노드크라이",photo:"img/linnea.webp",
+     art:"img/linnea_art.webp",
+     info:[["신의 심장","바위"],["무기","활"]],
+     weapons:[{n:"탄궁",s:3,r:5,img:"img/we_bow_sling.webp"},{n:"서리 맺힌 금빛 가지",s:5,r:1,img:"img/we_bow_alkonost.webp"},{n:"천공의 날개",s:5,r:1,img:"img/we_bow_dvalin.webp"},{n:"서리의 서약",s:4,r:5,img:"img/we_bow_glintstonebow.webp"},{n:"약수",s:5,r:1,img:"img/we_bow_kirin.webp"},{n:"옥빛 장궁",s:4,r:5,img:"img/we_bow_shatteredmirror.webp"}],
+     artifacts:[{n:"샛별과 달의 여명",s:5,img:"img/rs_15043_4.webp",sets:[["2세트","원소 마스터리+80pt"],["4세트","장착 캐릭터가 대기 상태일 경우, 주는 달빛 반응 피해가 20% 증가한다. 파티의 달빛 징조 레벨이 최소 보름일 경우, 주는 달빛 반응 피해가 40% 더 증가한다. 상술한 효과는 장착 캐릭터가 필드에 등장 후 3초가 지나면 사라진다"]]},{n:"풍요로운 꿈의 껍데기",s:5,img:"img/rs_15021_4.webp",sets:[["2세트","방어력+30%"],["4세트","해당 성유물 세트를 장착한 캐릭터는 아래 상황에서 「문답」 효과를 얻는다: 필드 위에서 바위 원소 공격으로 적 명중 시 1스택 획득, 0.3초마다 최대 1회 발동된다. 대기 상태일 때 3초마다 1스택 획득. 문답 효과는 최대 4스택까지 중첩 가능하고, 스택 당 6%의 방어력과 6%의 바위 원소 피해 보너스를 제공한다. 6초마다 문답 효과를 획득하지 못할 경우, 1스택이 차감된다"]]}],
+     mains:[["시계","방어력%","img/rs_15043_5.webp"],["성배","방어력%","img/rs_15043_1.webp"],["왕관","치명타 피해 / 확률","img/rs_15043_3.webp"]],
+     stats:[["방어력","2200","2400 이상"],["치명타 확률","70%","90%"],["치명타 피해","200%","240%"]],
+     statNote:"회복량과 달 결정 버프가 모두 방어력에 비례해서 시계·성배를 방어력%로 맞춥니다. 방어력 2600에 치명타 90/240%면 종결 세팅으로 봅니다.",
+     talents:[{pri:1,type:"원소전투 스킬 (E)",n:"해결사·루미 야호!",img:"img/linnea_t1.webp",d:"루미를 출격시켜 계속 바위 원소 피해를 주고, 달빛 조각이 있으면 달 결정 피해를 줍니다."},{pri:2,type:"원소폭발 (Q)",n:"비망록·생존 가이드",img:"img/linnea_t3.webp",d:"루미가 파티 HP를 회복하고 이후에도 계속 회복합니다 (방어력 비례)."},{pri:3,type:"일반 공격",n:"포획 사격",img:"img/linnea_t0.webp",d:"활로 최대 3번 공격합니다. 거의 쓰지 않아 가장 나중에 올립니다."}],
+     talentNote:"원소전투 스킬(E)이 핵심이라 E만 집중해서 올리는 경우가 많습니다.",
+     passives:[{n:"야외 관찰 일지",img:"img/linnea_t4.webp",d:"루미 주변 적의 바위 원소 내성이 15% 감소하고, 달빛 징조가 보름이면 15% 더 감소합니다."},{n:"만물 도감",img:"img/linnea_t5.webp",d:"필드 위 달빛 징조 캐릭터(아니면 린네아 자신)의 원소 마스터리가 린네아 방어력의 5%만큼 증가합니다."},{n:"달빛 징조의 축복·서식지 조사",img:"img/linnea_t6.webp",d:"물 원소 결정이 달 결정으로 바뀌고, 방어력 100pt당 달 결정 기본 피해가 0.7% 증가합니다 (최대 14%). 파티의 달빛 징조가 1레벨 오릅니다."}],
+     teamNote:"나선 비경 12층(7.2, 2026.11.16~12.16 회차)에서 많이 쓰인 순서입니다. AZA.GG 통계(표본 약 80%가 한국 서버) 기준입니다.",
+     teams:[{n:"자백 달 결정",tag:"",d:"자백이 메인 딜, 린네아·일루가·콜롬비나가 서포트하는 압도적으로 많이 쓰이는 파티입니다.",m:[["자백","img/zibai.webp",5,"메인 딜"],["린네아","img/linnea.webp",5,"서포터·회복"],["일루가","img/c_illuga.webp",4,"서포터"],["콜롬비나","img/c_columbina.webp",5,"서포터"]]},{n:"나비아 달 결정",tag:"",d:"자백 대신 나비아를 메인 딜로 쓰는 구성입니다.",m:[["나비아","img/c_navia.webp",5,"메인 딜"],["린네아","img/linnea.webp",5,"서포터·회복"],["일루가","img/c_illuga.webp",4,"서포터"],["콜롬비나","img/c_columbina.webp",5,"서포터"]]},{n:"자백·실로닌",tag:"",d:"일루가 대신 실로닌을 넣은 자백 파티입니다.",m:[["자백","img/zibai.webp",5,"메인 딜"],["린네아","img/linnea.webp",5,"서포터·회복"],["콜롬비나","img/c_columbina.webp",5,"서포터"],["실로닌","img/c_xilonen.webp",5,"서포터"]]}]},
+    {id:"zibai",n:"자백",s:5,nation:"리월",photo:"img/zibai.webp",
+     art:"img/zibai_art.webp",
+     info:[["신의 심장","바위"],["무기","한손검"]],
+     weapons:[{n:"신월의 달빛",s:5,r:1,img:"img/we_sword_silverwaresaw.webp"},{n:"여명신검",s:3,r:5,img:"img/we_sword_dawn.webp"},{n:"에스피찰의 피리",s:4,r:5,img:"img/we_sword_isikhulu.webp"},{n:"우라쿠의 미스기리",s:5,r:1,img:"img/we_sword_needle.webp"},{n:"잎을 가르는 빛",s:5,r:1,img:"img/we_sword_ayus.webp"},{n:"고요히 샘솟는 빛",s:5,r:1,img:"img/we_sword_regalis.webp"}],
+     artifacts:[{n:"하늘 경계가 드러난 밤",s:5,img:"img/rs_15041_4.webp",sets:[["2세트","원소 마스터리+80pt"],["4세트","주변에 있는 파티 내 캐릭터가 달빛 반응 발동 시, 장착 캐릭터가 필드 위에 있을 경우 4초 동안 지속되는 「월광·음모」 효과를 획득한다: 파티의 달빛 징조가 초승/보름인 경우, 치명타 확률이 15%/30% 증가한다. 파티 내 캐릭터가 서로 다른 「월광」 효과를 1개 보유할 때마다, 파티 내 모든 캐릭터가 발동한 달빛 반응으로 주는 피해가 10% 증가한다. 「월광」으로 생성된 효과는 중첩되지 않는다"]]}],
+     mains:[["시계","방어력%","img/rs_15041_5.webp"],["성배","방어력%","img/rs_15041_1.webp"],["왕관","치명타 피해 / 확률","img/rs_15041_3.webp"]],
+     stats:[["방어력","2000","2400 이상"],["치명타 확률","60%","70%"],["치명타 피해","150%","200%"]],
+     statNote:"방어력 2000이면 달 결정 기본 피해 증가(최대 14%)가 최대치가 됩니다. 파티에 바위 캐릭터가 있으면 1명당 방어력이 15% 오릅니다.",
+     talents:[{pri:1,type:"원소전투 스킬 (E)",n:"천지일체",img:"img/zibai_t1.webp",d:"「세월의 틈새」 모드로 바뀌어 공격이 바위 원소가 되고, 「시간의 빛」을 모아 특수 스킬 「백마 돌격」을 씁니다."},{pri:2,type:"원소폭발 (Q)",n:"천상 삼원의 법칙",img:"img/zibai_t3.webp",d:"바위 원소 피해를 2번 주고(2단은 달 결정 피해), 모드 지속 시간을 1.7초 늘립니다."},{pri:3,type:"일반 공격",n:"금빛 가지치기",img:"img/zibai_t0.webp",d:"검으로 최대 4번 공격합니다."}],
+     talentNote:"특성 순서를 다룬 공략을 찾지 못해, 핵심 딜인 「백마 돌격」이 들어 있는 원소전투 스킬(E)을 1순위로 넣었습니다.",
+     passives:[{n:"달에서 강림한 선인",img:"img/zibai_t4.webp",d:"천지일체 발동 또는 달빛 조각 화음 시 4초 동안 백마 돌격 2단 피해가 방어력의 60%만큼 증가합니다."},{n:"운해를 가르는 산맥",img:"img/zibai_t5.webp",d:"파티의 바위 캐릭터 1명당 방어력 15%, 물 캐릭터 1명당 원소 마스터리 60pt가 증가합니다."},{n:"달빛 징조의 축복·빛의 흐름",img:"img/zibai_t6.webp",d:"물 원소 결정이 달 결정으로 바뀌고, 방어력 100pt당 달 결정 기본 피해가 0.7% 증가합니다 (최대 14%). 파티의 달빛 징조가 1레벨 오릅니다."}],
+     teamNote:"나선 비경 12층(7.2, 2026.11.16~12.16 회차)에서 많이 쓰인 순서입니다. AZA.GG 통계(표본 약 80%가 한국 서버) 기준입니다.",
+     teams:[{n:"린네아 달 결정",tag:"",d:"린네아·일루가·콜롬비나가 서포트하는 압도적으로 많이 쓰이는 파티입니다.",m:[["자백","img/zibai.webp",5,"메인 딜"],["린네아","img/linnea.webp",5,"서포터·회복"],["일루가","img/c_illuga.webp",4,"서포터"],["콜롬비나","img/c_columbina.webp",5,"서포터"]]},{n:"린네아·실로닌",tag:"",d:"일루가 대신 실로닌을 넣은 구성입니다.",m:[["자백","img/zibai.webp",5,"메인 딜"],["린네아","img/linnea.webp",5,"서포터·회복"],["콜롬비나","img/c_columbina.webp",5,"서포터"],["실로닌","img/c_xilonen.webp",5,"서포터"]]},{n:"린네아·이네파",tag:"",d:"일루가 대신 이네파로 보호막을 챙긴 구성입니다.",m:[["자백","img/zibai.webp",5,"메인 딜"],["린네아","img/linnea.webp",5,"서포터·회복"],["콜롬비나","img/c_columbina.webp",5,"서포터"],["이네파","img/ineffa.webp",5,"보호막"]]}]},
+    {id:"hutao",n:"호두",s:5,nation:"리월",photo:"img/hutao.webp",
+     art:"img/hutao_art.webp",
+     info:[["신의 심장","불"],["무기","장병기"]],
+     weapons:[{n:"호마의 지팡이",s:5,r:1,img:"img/we_pole_homa.webp"},{n:"용학살창",s:4,r:5,img:"img/we_pole_stardust.webp"},{n:"협만의 노래",s:4,r:5,img:"img/we_pole_shanty.webp"},{n:"결투의 창",s:4,r:1,img:"img/we_pole_gladiator.webp"},{n:"화박연",s:5,r:1,img:"img/we_pole_morax.webp"},{n:"흑암창",s:4,r:1,img:"img/we_pole_blackrock.webp"}],
+     artifacts:[{n:"불타오르는 화염의 마녀",s:5,img:"img/rs_15006_4.webp",sets:[["2세트","불 원소 피해 보너스+15%"],["4세트","과부하, 연소, 발화 반응으로 주는 피해가 40% 증가하고 증발, 융해 반응의 보너스 계수가 15% 증가한다. 원소전투 스킬 발동 후 10초 동안 2세트의 효과가 50% 증가한다. 최대 중첩수: 3회"]]},{n:"그림자 사냥꾼",s:5,img:"img/rs_15031_4.webp",sets:[["2세트","일반 공격과 강공격으로 주는 피해+15%"],["4세트","현재 HP가 증가 또는 감소 시, 치명타 확률이 12% 증가한다. 지속 시간: 5초, 최대 중첩수: 3회"]]},{n:"추억의 시메나와",s:5,img:"img/rs_15019_4.webp",sets:[["2세트","공격력+18%"],["4세트","원소전투 스킬 발동 후 캐릭터의 원소 에너지가 15pt 이상일 경우, 15pt의 원소 에너지를 잃는다. 그 후 10초 동안 일반 공격, 강공격, 낙하 공격으로 주는 피해가 50% 증가한다. 지속 기간 내에 해당 효과는 다시 발동하지 않는다"]]}],
+     mains:[["시계","HP% / 원소 마스터리","img/rs_15006_5.webp"],["성배","불 원소 피해","img/rs_15006_1.webp"],["왕관","치명타 확률 / 피해","img/rs_15006_3.webp"]],
+     stats:[["HP","30000","35000 이상"],["원소 마스터리","100","200"],["치명타 확률","60%","70%"],["치명타 피해","180%","220%"]],
+     statNote:"공격력 버프가 HP에 비례해서 시계는 HP%(증발 파티면 원소 마스터리)를 많이 씁니다. 왕관은 치명타 확률을 가장 많이 씁니다.",
+     talents:[{pri:1,type:"원소전투 스킬 (E)",n:"나비의 서",img:"img/hutao_t1.webp",d:"HP를 소모해 피안접무 상태에 들어가 HP 비례로 공격력이 오르고 공격이 불 원소로 바뀝니다."},{pri:2,type:"일반 공격",n:"왕생 비법 창술",img:"img/hutao_t0.webp",d:"피안접무 상태의 강공격이 호두 딜의 핵심이라 E와 함께 올립니다."},{pri:3,type:"원소폭발 (Q)",n:"평안의 서",img:"img/hutao_t3.webp",d:"넓은 범위에 불 원소 피해를 주고 HP를 회복합니다."}],
+     talentNote:"원소전투 스킬(E)과 일반 공격은 둘 다 최우선으로 올리세요.",
+     passives:[{n:"모습을 감춘 나비",img:"img/hutao_t4.webp",d:"피안접무가 끝난 뒤 8초 동안 파티(호두 제외)의 치명타 확률이 12% 증가합니다."},{n:"핏빛 분장",img:"img/hutao_t5.webp",d:"HP가 50% 이하일 때 불 원소 피해가 33% 증가합니다."}],
+     teamNote:"이번 회차 나선 비경 12층 통계(AZA.GG)에 사용 기록이 거의 없어서 공략 추천 파티로 보여 드립니다.",
+     teams:[{n:"더블 물 증발",tag:"공략 추천",d:"야란·행추가 물 부착, 종려가 보호막을 맡는 호두의 대표 증발 파티입니다.",m:[["호두","img/hutao.webp",5,"메인 딜"],["야란","img/c_yelan.webp",5,"서브 딜"],["행추","img/c_xingqiu.webp",4,"서브 딜"],["종려","img/zhongli.webp",5,"보호막"]]},{n:"푸리나 증발",tag:"공략 추천",d:"행추 대신 푸리나로 피해 버프를 더한 증발 파티입니다.",m:[["호두","img/hutao.webp",5,"메인 딜"],["푸리나","img/furina.webp",5,"서포터"],["야란","img/c_yelan.webp",5,"서브 딜"],["종려","img/zhongli.webp",5,"보호막"]]}]},
+    {id:"zhongli",n:"종려",s:5,nation:"리월",photo:"img/zhongli.webp",
+     art:"img/zhongli_art.webp",
+     info:[["신의 심장","바위"],["무기","장병기"]],
+     weapons:[{n:"흑술창",s:3,r:5,img:"img/we_pole_noire.webp"},{n:"페보니우스 장창",s:4,r:5,img:"img/we_pole_zephyrus.webp"},{n:"호마의 지팡이",s:5,r:1,img:"img/we_pole_homa.webp"},{n:"관홍의 창",s:5,r:1,img:"img/we_pole_kunwu.webp"},{n:"천공의 마루",s:5,r:1,img:"img/we_pole_dvalin.webp"}],
+     artifacts:[{n:"견고한 천암",s:5,img:"img/rs_15017_4.webp",sets:[["2세트","HP+20%"],["4세트","원소전투 스킬이 적을 명중하면 파티 내 주변 모든 캐릭터의 공격력이 20% 증가하고, 보호막 강화 효과가 30% 증가한다. 지속 시간: 3초. 해당 효과는 0.5초마다 최대 1회 발동되며, 해당 성유물을 장착한 캐릭터가 대기 상태일 때도 발동된다"]]},{n:"HP 2세트 + 2세트",s:5,img:"img/zl_hp22.webp",sets:[["2세트 + 2세트","HP+40% (HP+20% 효과가 있는 세트 2종을 2세트씩 장착)"],["조합 예시","견고한 천암 · 감로빛 꽃바다 등 중 2종"]]},{n:"유구한 반암",s:5,img:"img/rs_15014_4.webp",sets:[["2세트","바위 원소 피해 보너스+15%"],["4세트","결정 반응으로 생성된 결정 조각을 획득하거나 달 결정 반응 발동 시, 파티 내 모든 캐릭터가 상응하는 원소 피해 보너스를 35% 획득한다. 지속 시간: 10초. 해당 효과로 동시에 한 가지 타입의 원소 피해 보너스만 획득할 수 있다"]]}],
+     mains:[["시계","HP%","img/rs_15017_5.webp"],["성배","HP%","img/rs_15017_1.webp"],["왕관","HP%","img/rs_15017_3.webp"]],
+     stats:[["HP","40000","50000 이상"],["원소 충전 효율","100%","120%"]],
+     statNote:"보호막 흡수량이 HP에 비례해서 세 부위 모두 HP%를 가장 많이 씁니다.",
+     talents:[{pri:1,type:"원소전투 스킬 (E)",n:"지핵",img:"img/zhongli_t1.webp",d:"홀드하면 옥홀 방패로 파티를 보호하고 주변 적의 내성을 낮춥니다. 종려의 핵심입니다."},{pri:2,type:"원소폭발 (Q)",n:"천성",img:"img/zhongli_t3.webp",d:"운석을 떨어뜨려 큰 바위 원소 피해를 주고 적을 석화시킵니다."},{pri:3,type:"일반 공격",n:"바위 비",img:"img/zhongli_t0.webp",d:"창으로 최대 6번 공격합니다. 서포터라 가장 나중에 올립니다."}],
+     talentNote:"보호막 흡수량이 원소전투 스킬(E)에 있어서 E를 가장 먼저 올리세요.",
+     passives:[{n:"낭떠러지의 재결",img:"img/zhongli_t4.webp",d:"옥홀 방패가 피해를 받을 때마다 보호막 강화 효과가 5% 증가합니다 (최대 5중첩)."},{n:"호의호식",img:"img/zhongli_t5.webp",d:"HP 최대치에 비례해 일반 공격·원소전투 스킬·원소폭발 피해가 증가합니다."}],
+     teamNote:"나선 비경 12층(7.2, 2026.11.16~12.16 회차)에서 많이 쓰인 순서입니다. AZA.GG 통계(표본 약 80%가 한국 서버) 기준입니다.",
+     teams:[{n:"자백 달 결정",tag:"",d:"자백이 메인 딜, 일루가·콜롬비나가 서포트하고 종려가 보호막을 맡습니다.",m:[["자백","img/zibai.webp",5,"메인 딜"],["일루가","img/c_illuga.webp",4,"서포터"],["콜롬비나","img/c_columbina.webp",5,"서포터"],["종려","img/zhongli.webp",5,"보호막"]]},{n:"플린스 달 감전",tag:"",d:"플린스가 메인 딜, 이네파·콜롬비나가 서포트하고 종려가 보호막을 맡습니다.",m:[["플린스","img/flins.webp",5,"메인 딜"],["이네파","img/ineffa.webp",5,"서브 딜"],["콜롬비나","img/c_columbina.webp",5,"서포터"],["종려","img/zhongli.webp",5,"보호막"]]},{n:"린네아·자백",tag:"",d:"일루가 대신 린네아를 넣은 자백 파티입니다.",m:[["자백","img/zibai.webp",5,"메인 딜"],["린네아","img/linnea.webp",5,"서포터·회복"],["콜롬비나","img/c_columbina.webp",5,"서포터"],["종려","img/zhongli.webp",5,"보호막"]]}]},
+    {id:"furina",n:"푸리나",s:5,nation:"폰타인",photo:"img/furina.webp",
+     art:"img/furina_art.webp",
+     info:[["신의 심장","물"],["무기","한손검"]],
+     weapons:[{n:"고요히 샘솟는 빛",s:5,r:1,img:"img/we_sword_regalis.webp"},{n:"페보니우스 검",s:4,r:5,img:"img/we_sword_zephyrus.webp"},{n:"잿빛의 강 뱃사공",s:4,r:5,img:"img/we_sword_machination.webp"},{n:"부식의 검",s:4,r:5,img:"img/we_sword_magnum.webp"},{n:"늑대 송곳니",s:4,r:5,img:"img/we_sword_boreas.webp"},{n:"성현의 열쇠",s:5,r:1,img:"img/we_sword_deshret.webp"}],
+     artifacts:[{n:"황금 극단",s:5,img:"img/rs_15032_4.webp",sets:[["2세트","원소전투 스킬로 주는 피해+20%"],["4세트","원소전투 스킬로 주는 피해가 25% 증가한다. 또한 대기 상태 시 원소전투 스킬로 주는 피해가 추가로 25% 증가하며, 해당 효과는 등장 후 2초가 지나면 사라진다"]]},{n:"견고한 천암",s:5,img:"img/rs_15017_4.webp",sets:[["2세트","HP+20%"],["4세트","원소전투 스킬이 적을 명중하면 파티 내 주변 모든 캐릭터의 공격력이 20% 증가하고, 보호막 강화 효과가 30% 증가한다. 지속 시간: 3초. 해당 효과는 0.5초마다 최대 1회 발동되며, 해당 성유물을 장착한 캐릭터가 대기 상태일 때도 발동된다"]]},{n:"그림자 사냥꾼",s:5,img:"img/rs_15031_4.webp",sets:[["2세트","일반 공격과 강공격으로 주는 피해+15%"],["4세트","현재 HP가 증가 또는 감소 시, 치명타 확률이 12% 증가한다. 지속 시간: 5초, 최대 중첩수: 3회"]]}],
+     mains:[["시계","HP% / 원소 충전 효율","img/rs_15032_5.webp"],["성배","HP%","img/rs_15032_1.webp"],["왕관","치명타 피해 / 확률","img/rs_15032_3.webp"]],
+     stats:[["HP","35000","40000 이상"],["원소 충전 효율","180%","220%"],["치명타 확률","60%","70%"],["치명타 피해","120%","160%"]],
+     statNote:"원소 충전 효율은 파티에 물 캐릭터가 푸리나 혼자면 200~220%까지 필요하고, 다른 물 캐릭터가 있으면 줄어듭니다. 부옵션 우선순위: 원소 충전 효율 > 치명타 > HP%",
+     talents:[{pri:1,type:"원소전투 스킬 (E)",n:"고고한 살롱",img:"img/furina_t1.webp",d:"「살롱 멤버」를 소환해 HP 비례 물 원소 피해를 계속 줍니다."},{pri:2,type:"원소폭발 (Q)",n:"성대한 카니발",img:"img/furina_t3.webp",d:"「열광의 도가니」로 파티의 HP 변화만큼 「무대 열기」를 쌓아 피해·치유 보너스를 줍니다."},{pri:3,type:"일반 공격",n:"독무자의 초대",img:"img/furina_t0.webp",d:"최대 4번 공격합니다. 거의 쓰지 않아 가장 나중에 올립니다."}],
+     talentNote:"원소전투 스킬(E)과 원소폭발(Q)은 둘 다 최우선으로 함께 올리세요.",
+     passives:[{n:"끝없는 왈츠",img:"img/furina_t4.webp",d:"다른 치유로 회복량이 넘치면 4초 동안 2초마다 파티 HP를 2%씩 회복합니다."},{n:"고독한 독백",img:"img/furina_t5.webp",d:"HP 1000pt당 「살롱 멤버」 피해가 0.7% 증가합니다 (최대 28%)."}],
+     teamNote:"나선 비경 12층(7.2, 2026.11.16~12.16 회차)에서 많이 쓰인 순서입니다. AZA.GG 통계(표본 약 80%가 한국 서버) 기준입니다.",
+     teams:[{n:"스커크 빙결",tag:"",d:"스커크가 메인 딜, 에스코피에·보댜니차와 함께 푸리나가 피해 버프를 맡는 가장 많이 쓰이는 파티입니다.",m:[["스커크","img/c_skirk.webp",5,"메인 딜"],["에스코피에","img/escoffier.webp",5,"서브 딜·회복"],["보댜니차","img/c_vodyanitsa.webp",5,"서포터"],["푸리나","img/furina.webp",5,"서포터"]]},{n:"나비아 달 결정",tag:"",d:"나비아가 메인 딜, 린네아·콜롬비나가 서포트하고 푸리나가 물 부착과 버프를 맡습니다.",m:[["나비아","img/c_navia.webp",5,"메인 딜"],["린네아","img/linnea.webp",5,"서포터·회복"],["콜롬비나","img/c_columbina.webp",5,"서포터"],["푸리나","img/furina.webp",5,"서포터"]]},{n:"노엘 달 결정",tag:"",d:"나비아 대신 노엘을 넣은 구성입니다.",m:[["노엘","img/c_noelle.webp",4,"메인 딜"],["린네아","img/linnea.webp",5,"서포터·회복"],["콜롬비나","img/c_columbina.webp",5,"서포터"],["푸리나","img/furina.webp",5,"서포터"]]}]},
+    {id:"xianyun",n:"한운",s:5,nation:"리월",photo:"img/xianyun.webp",
+     art:"img/xianyun_art.webp",
+     info:[["신의 심장","바람"],["무기","법구"]],
+     weapons:[{n:"학의 여음",s:5,r:1,img:"img/we_catalyst_mountaingale.webp"},{n:"페보니우스 비전",s:4,r:5,img:"img/we_catalyst_zephyrus.webp"},{n:"맹세의 눈동자",s:4,r:5,img:"img/we_catalyst_jyanome.webp"},{n:"천공의 두루마리",s:5,r:1,img:"img/we_catalyst_dvalin.webp"},{n:"사풍 원서",s:5,r:1,img:"img/we_catalyst_fourwinds.webp"}],
+     artifacts:[{n:"청록색 그림자",s:5,img:"img/rs_15002_4.webp",sets:[["2세트","바람 원소 피해 보너스+15%"],["4세트","확산 반응으로 주는 피해가 60% 증가하고, 별 확산 반응으로 주는 피해가 20% 증가한다. 확산된 원소 타입에 따라 영향을 받은 적의 해당 원소 내성이 40% 감소한다. 지속 시간: 10초. 적에게 별 확산 반응 발동 시 얼음 원소 내성도 40% 감소한다. 동일한 원소 타입의 내성 감소 효과는 중첩되지 않는다"]]},{n:"지난날의 노래",s:5,img:"img/rs_15033_4.webp",sets:[["2세트","치유 보너스+15%"],["4세트","장착 캐릭터가 파티 내 캐릭터 치유 시 6초 동안 지속되는 갈망 효과를 생성해 치유한 HP 회복량(초과치 포함)을 기록한다. 지속 시간 종료 시 갈망 효과는 「그때의 파도」 효과로 전환되어 아래 효과를 얻는다: 파티 내 자신의 현재 필드 위 캐릭터의 일반 공격, 강공격, 낙하 공격, 원소전투 스킬, 원소폭발이 적에게 명중 시 갈망 효과가 기록한 회복량의 8%에 기반해 주는 피해가 증가한다. 「그때의 파도」는 5회 발동 또는 10초 후 사라진다. 한 번의 갈망 효과는 회복량을 최대 15000pt 기록하며 동시에 최대 1개만 존재할 수 있으나, 여러 장착 캐릭터가 생성한 회복량을 기록할 수 있다. 장착 캐릭터가 대기 상태일 때도 해당 효과는 발동된다"]]},{n:"옛 왕실의 의식",s:5,img:"img/rs_15007_4.webp",sets:[["2세트","원소폭발로 주는 피해+20%"],["4세트","원소폭발 발동 후 파티 내 모든 캐릭터의 공격력이 20% 증가한다. 지속 시간: 12초. 해당 효과는 중첩되지 않는다"]]}],
+     mains:[["시계","공격력% / 원소 충전 효율","img/rs_15002_5.webp"],["성배","공격력%","img/rs_15002_1.webp"],["왕관","공격력%","img/rs_15002_3.webp"]],
+     stats:[["공격력","3000","4500"],["원소 충전 효율","140%","160%"]],
+     statNote:"「동굴 속 선인?」의 낙하 공격 피해 증가는 공격력의 200%(최대 9000)라서 공격력 4500에서 최대치가 됩니다. 세 부위 모두 공격력%를 가장 많이 씁니다.",
+     talents:[{pri:1,type:"원소폭발 (Q)",n:"밤을 수놓는 대나무별",img:"img/xianyun_t3.webp",d:"파티를 회복하고 「대나무별」을 소환해 낙하 공격을 크게 강화합니다. 한운 버프의 핵심입니다."},{pri:2,type:"원소전투 스킬 (E)",n:"아침 학구름",img:"img/xianyun_t1.webp",d:"학구름 상태로 도약해 「한운 충격파」로 바람 원소 피해를 줍니다."},{pri:3,type:"일반 공격",n:"청풍의 산화 공양가",img:"img/xianyun_t0.webp",d:"바람 원소로 최대 4번 공격합니다. 서포터라 가장 나중에 올립니다."}],
+     talentNote:"원소폭발(Q)을 가장 먼저 올리세요.",
+     passives:[{n:"상서로운 흰서리깃 기류",img:"img/xianyun_t4.webp",d:"한운 충격파가 맞힌 적 수에 따라 파티의 낙하 공격 치명타 확률이 4~10% 증가합니다 (최대 4스택)."},{n:"동굴 속 선인?",img:"img/xianyun_t5.webp",d:"대나무별이 있는 동안 낙하 공격 추락 충격 피해가 한운 공격력의 200%만큼 증가합니다 (최대 9000)."}],
+     teamNote:"이번 회차 나선 비경 12층 통계(AZA.GG)에 사용 기록이 거의 없어서 공략 추천 파티로 보여 드립니다.",
+     teams:[{n:"소 하이퍼캐리",tag:"공략 추천",d:"소가 낙하 공격 메인 딜, 한운이 낙하 버프, 파루잔·푸리나가 피해 버프를 맡습니다.",m:[["소","img/xiao.webp",5,"메인 딜"],["한운","img/xianyun.webp",5,"낙하 버프"],["파루잔","img/c_faruzan.webp",4,"바람 버프"],["푸리나","img/furina.webp",5,"서포터"]]},{n:"가명 낙하 파티",tag:"공략 추천",d:"가명이 낙하 공격 메인 딜, 베넷·향릉이 불 서포트를 맡는 파티입니다.",m:[["가명","img/c_gaming.webp",4,"메인 딜"],["한운","img/xianyun.webp",5,"낙하 버프"],["베넷","img/bennett.webp",4,"버프·회복"],["향릉","img/c_xiangling.webp",4,"서브 딜"]]}]},
+    {id:"bennett",n:"베넷",s:4,nation:"몬드",photo:"img/bennett.webp",
+     art:"img/bennett_art.webp",
+     info:[["신의 심장","불"],["무기","한손검"]],
+     weapons:[{n:"천공의 검",s:5,r:1,img:"img/we_sword_dvalin.webp"},{n:"원목 검",s:4,r:5,img:"img/we_sword_arakalari.webp"},{n:"매의 검",s:5,r:1,img:"img/we_sword_falcon.webp"},{n:"페보니우스 검",s:4,r:5,img:"img/we_sword_zephyrus.webp"},{n:"뒷골목의 섬광",s:4,r:5,img:"img/we_sword_outlaw.webp"},{n:"제례검",s:4,r:5,img:"img/we_sword_fossil.webp"}],
+     artifacts:[{n:"옛 왕실의 의식",s:5,img:"img/rs_15007_4.webp",sets:[["2세트","원소폭발로 주는 피해+20%"],["4세트","원소폭발 발동 후 파티 내 모든 캐릭터의 공격력이 20% 증가한다. 지속 시간: 12초. 해당 효과는 중첩되지 않는다"]]},{n:"교관",s:4,img:"img/rs_10007_4.webp",sets:[["2세트","원소 마스터리+80pt"],["4세트","원소 반응 후 파티 내 모든 캐릭터의 원소 마스터리가 120pt 증가한다. 지속 시간: 8초"]]}],
+     mains:[["시계","원소 충전 효율 / HP%","img/rs_15007_5.webp"],["성배","HP% / 불 원소 피해","img/rs_15007_1.webp"],["왕관","치유 보너스 / HP%","img/rs_15007_3.webp"]],
+     stats:[["원소 충전 효율","200%","250%"],["HP","20000","25000 이상"]],
+     statNote:"공격력 버프는 베넷의 기초 공격력(캐릭터+무기)에 비례해서 기초 공격력이 높은 무기를 씁니다. 원소폭발을 쿨마다 쓸 수 있게 원소 충전 효율을 먼저 맞추세요.",
+     talents:[{pri:1,type:"원소폭발 (Q)",n:"아름다운 여정",img:"img/bennett_t3.webp",d:"영역 안 캐릭터를 회복하고, 베넷 기초 공격력 비례 공격력 버프를 줍니다. 베넷의 핵심입니다."},{pri:2,type:"원소전투 스킬 (E)",n:"열정 과부하",img:"img/bennett_t1.webp",d:"검에 불 원소를 모아 불 원소 피해를 줍니다. 짧은 재사용 대기시간으로 원소 입자를 만들어 냅니다."},{pri:3,type:"일반 공격",n:"행운의 검",img:"img/bennett_t0.webp",d:"검으로 최대 5번 공격합니다. 서포터라 가장 나중에 올립니다."}],
+     talentNote:"원소폭발(Q)만 먼저 올려도 버프와 회복량이 크게 늘어납니다.",
+     passives:[{n:"되살아난 열정",img:"img/bennett_t4.webp",d:"열정 과부하의 재사용 대기시간이 20% 감소합니다."},{n:"두려움 없는 뜨거운 피",img:"img/bennett_t5.webp",d:"원소폭발 영역 안에서 열정 과부하의 재사용 대기시간이 50% 감소합니다."}],
+     teamNote:"나선 비경 12층(7.2, 2026.11.16~12.16 회차)에서 많이 쓰인 순서입니다. AZA.GG 통계(표본 약 80%가 한국 서버) 기준입니다.",
+     teams:[{n:"마비카 녹기",tag:"",d:"마비카가 메인 딜, 시틀라리·실로닌이 서포트하고 베넷이 공격력 버프와 회복을 맡는 가장 많이 쓰이는 파티입니다.",m:[["마비카","img/mavuika.webp",5,"메인 딜"],["시틀라리","img/c_citlali.webp",5,"얼음 서포터"],["실로닌","img/c_xilonen.webp",5,"서포터"],["베넷","img/bennett.webp",4,"버프·회복"]]},{n:"바르카 마도 파티",tag:"",d:"바르카가 메인 딜, 두린·프루네와 함께 베넷이 버프를 맡습니다.",m:[["바르카","img/c_varka.webp",5,"메인 딜"],["두린","img/durin.webp",5,"서브 딜"],["프루네","img/c_prune.webp",4,"서포터"],["베넷","img/bennett.webp",4,"버프·회복"]]},{n:"차스카 파티",tag:"",d:"차스카가 메인 딜, 보댜니차·중운과 함께 베넷이 버프를 맡습니다.",m:[["차스카","img/c_chasca.webp",5,"메인 딜"],["보댜니차","img/c_vodyanitsa.webp",5,"서포터"],["중운","img/c_chongyun.webp",4,"서브 딜"],["베넷","img/bennett.webp",4,"버프·회복"]]}]}
   ];
   var g=document.getElementById("grid"),lv=document.getElementById("listview"),dv=document.getElementById("detailview");
   var tm,toast=document.createElement("div");toast.className="toast";toast.setAttribute("role","status");toast.setAttribute("aria-live","polite");document.body.appendChild(toast);
@@ -384,8 +511,25 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
     else{el.type="button";el.setAttribute("aria-label",c.n+" – 준비 중");el.addEventListener("click",soon)}
     var img=c.photo?"<img src='"+c.photo+"' alt='"+c.n+"' draggable='false'>":"<span class='ph' aria-hidden='true'>"+c.n.charAt(0)+"</span>";
     el.innerHTML="<div class='photo'>"+img+"<div class='stars' role='img' aria-label='"+c.s+"성'>"+stars(c.s)+"</div></div><div class='name'>"+c.n+"</div>";
+    li.dataset.s=c.s;li.dataset.n=c.nation||"기타";
     li.appendChild(el);g.appendChild(li);
   });
+  var NATIONS=["몬드","리월","이나즈마","수메르","폰타인","나타","노드크라이","스네즈나야","기타"],F={s:"",n:""};
+  var have=NATIONS.filter(function(x){return C.some(function(c){return (c.nation||"기타")===x})});
+  function chipRow(label,key,items){
+    return "<div class='frow'><span class='flabel'>"+label+"</span>"+[["","전체"]].concat(items).map(function(it){
+      return "<button type='button' class='chip' data-k='"+key+"' data-v='"+it[0]+"' aria-pressed='"+(F[key]===it[0])+"'>"+it[1]+"</button>"}).join("")+"</div>";
+  }
+  var fl=document.getElementById("filters");
+  function applyFilter(){
+    var shown=0;
+    [].forEach.call(g.children,function(li){var ok=(!F.s||li.dataset.s===F.s)&&(!F.n||li.dataset.n===F.n);li.hidden=!ok;if(ok)shown++});
+    document.getElementById("fempty").hidden=shown>0;
+    [].forEach.call(fl.querySelectorAll(".chip"),function(b){b.setAttribute("aria-pressed",String(F[b.dataset.k]===b.dataset.v))});
+  }
+  fl.innerHTML=chipRow("성급","s",[["5","5성"],["4","4성"]])+chipRow("나라","n",have.map(function(x){return [x,x]}));
+  fl.addEventListener("click",function(e){var b=e.target.closest(".chip");if(!b)return;F[b.dataset.k]=b.dataset.v;applyFilter()});
+  applyFilter();
   var cur=null,gmode=false;
   function setMode(on){
     gmode=on;
