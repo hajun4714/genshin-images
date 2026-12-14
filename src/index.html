@@ -160,6 +160,7 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
 .tcard{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface)}
 .tcard.top{border-color:var(--gold1)}
 .ticon{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#4a3f86,#241f4b);border:2px solid var(--violet2);display:flex;align-items:center;justify-content:center}
+.tlet{font-family:var(--serif);font-weight:800;font-size:20px;color:var(--ink)}
 .ticon img{width:80%;height:80%;object-fit:contain}
 .ttype{font-size:12px;font-weight:700;color:var(--violet1);letter-spacing:.04em}
 .tname{font-family:var(--serif);font-weight:800;font-size:17px;letter-spacing:.04em;margin:1px 0 2px}
@@ -249,6 +250,10 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
     {id:"anastasia",n:"아나스타샤",s:5,nation:"스네즈나야",photo:"img/anastasia.webp",
      art:"img/art.webp",artPos:"50% 15%",
      info:[["신의 심장","얼음"],["무기","활"]],
+     talents:[{pri:1,key:"Q",type:"원소폭발 (Q)",n:"원소폭발",d:"원소전투 스킬(E)과 함께 최우선으로 올리세요."},
+              {pri:1,key:"E",type:"원소전투 스킬 (E)",n:"원소전투 스킬",d:"원소폭발(Q)과 함께 최우선으로 올리세요."},
+              {pri:3,key:"평",type:"일반 공격",n:"일반 공격",d:"굳이 올리지 않아도 됩니다."}],
+     talentNote:"원소폭발(Q)과 원소전투 스킬(E)은 둘 다 최우선으로 올리고, 일반 공격은 올리지 않아도 됩니다. 특성 이름과 설명은 7.3 출시 후 추가됩니다.",
      modes:[
       {label:"오프필드",
        weaponNote:"오프필드 파티 DPS 기준입니다. 전용 무기를 100%로 놓고 비교한 값이라, 산들바람 활 5재련처럼 100%를 넘는 무기도 있습니다.",
@@ -610,7 +615,7 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
       document.getElementById("slist").innerHTML=groups.map(function(g){return "<li class='sgroup'>"+(g.title?"<h4 class='sgtitle'>"+g.title+"</h4>":"")+"<ul class='slist'>"+g.rows.map(function(x){return "<li class='scard'><div class='sname'>"+x[0]+"</div>"+g.labels.map(function(l,k){return "<div class='srow"+(k===g.labels.length-1?" rec":"")+"'><span>"+l+"</span><b>"+x[k+1]+"</b></div>"}).join("")+"</li>"}).join("")+"</ul></li>"}).join("");
       document.getElementById("snote").textContent=c.statNote||"";document.getElementById("snote").hidden=!c.statNote;
       document.getElementById("ssec").hidden=!groups.length;
-      document.getElementById("tlist").innerHTML=(c.talents||[]).map(function(t){return "<li class='tcard"+(t.pri===1?" top":"")+"'><div class='ticon'><img src='"+t.img+"' alt='' draggable='false'></div><div><div class='ttype'>"+t.type+"</div><div class='tname'>"+t.n+"</div><div class='tdesc'>"+t.d+"</div></div><span class='tpri'>"+t.pri+"순위</span></li>"}).join("");
+      document.getElementById("tlist").innerHTML=(c.talents||[]).map(function(t){return "<li class='tcard"+(t.pri===1?" top":"")+"'><div class='ticon'>"+(t.img?"<img src='"+t.img+"' alt='' draggable='false'>":"<span class='tlet' aria-hidden='true'>"+(t.key||"")+"</span>")+"</div><div><div class='ttype'>"+t.type+"</div><div class='tname'>"+t.n+"</div><div class='tdesc'>"+t.d+"</div></div><span class='tpri'>"+t.pri+"순위</span></li>"}).join("");
       document.getElementById("tnote").textContent=c.talentNote||"";document.getElementById("tnote").hidden=!c.talentNote;
       document.getElementById("plist").innerHTML=(c.passives||[]).map(function(t){return "<li class='tcard'><div class='ticon'><img src='"+t.img+"' alt='' draggable='false'></div><div><div class='tname'>"+t.n+"</div><div class='tdesc'>"+t.d+"</div></div></li>"}).join("");
       document.getElementById("pwrap").hidden=!(c.passives&&c.passives.length);setPassive(false);
