@@ -64,6 +64,15 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
 .back:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .art{margin:8px 0 0;border:3px solid var(--gold1);border-radius:14px;overflow:hidden;background:#fff}
 .art img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+/* play-style tabs (e.g. off-field / on-field) */
+.modetabs{display:flex;gap:6px;margin:26px 0 0;padding:4px;border:2px solid var(--line);border-radius:999px;background:var(--surface);width:max-content;max-width:100%}
+.mtab{font:inherit;font-size:15px;font-weight:700;min-height:40px;padding:4px 22px;border:0;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer}
+.mtab[aria-selected="true"]{background:var(--gold1);color:#12152e}
+.mtab:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.mpending{margin:26px 0 0;padding:28px 16px;border:2px dashed var(--line);border-radius:12px;text-align:center;color:var(--muted);font-size:15px}
+.sgroup{margin:0 0 14px}
+.sgroup:last-child{margin-bottom:0}
+.sgtitle{margin:0 0 10px;font-size:14px;font-weight:700;color:var(--gold1);letter-spacing:.04em}
 /* weapons */
 .wsec{margin-top:40px}
 .whead{display:flex;align-items:center;gap:14px;margin:0 0 16px;padding-bottom:12px;border-bottom:1px solid var(--gold2)}
@@ -224,10 +233,12 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
   <h2 id="dname"></h2>
   <div class="dstars" id="dstars" role="img"></div>
   <dl class="info" id="dinfo"></dl>
+  <div class="modetabs" id="modetabs" role="tablist" aria-label="운용 방식" hidden></div>
+  <p class="mpending" id="mpending" hidden></p>
   <section class="wsec" id="wsec"><div class="whead"><h3>추천 무기</h3><button type="button" class="gbtn" id="gbtn" aria-pressed="false">그래프</button></div><ol class="wgrid" id="wgrid"></ol><ol class="wgraph" id="wgraph" hidden></ol><p class="wnote" id="wnote" hidden></p><button type="button" class="wmore" id="wmore" aria-expanded="false" hidden></button></section>
   <section class="wsec asec" id="asec"><div class="whead"><h3>추천 성유물</h3></div><ol class="alist" id="alist"></ol></section>
   <section class="wsec msec" id="msec"><div class="whead"><h3>주옵션</h3></div><ul class="mlist" id="mlist"></ul></section>
-  <section class="wsec ssec" id="ssec"><div class="whead"><h3>권장 스펙</h3></div><ul class="slist" id="slist"></ul><p class="note" id="snote"></p></section>
+  <section class="wsec ssec" id="ssec"><div class="whead"><h3>권장 스펙</h3></div><ul class="sgroups" id="slist" style="list-style:none;margin:0;padding:0"></ul><p class="note" id="snote"></p></section>
   <section class="wsec tsec" id="tsec"><div class="whead"><h3>특성</h3></div><ol class="tlist" id="tlist"></ol><p class="note" id="tnote"></p><div id="pwrap"><button type="button" class="wmore" id="pmore" aria-expanded="false" aria-controls="plist"></button><ul class="tlist plist" id="plist" hidden></ul></div></section>
   <section class="wsec psec" id="psec"><div class="whead"><h3>파티 편성</h3></div><ol class="plist2" id="tmlist"></ol><p class="note" id="tmnote"></p></section>
 </main>
@@ -235,12 +246,22 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
 <script>
 (function(){
   var C=[
-    {id:"anastasia",n:"아나스타샤",s:5,nation:"기타",ready:false,photo:"img/anastasia.webp",
+    {id:"anastasia",n:"아나스타샤",s:5,nation:"스네즈나야",photo:"img/anastasia.webp",
      art:"img/art.webp",artPos:"50% 15%",
      info:[["신의 심장","얼음"],["무기","활"]],
-     weapons:[{n:"미정",s:5,r:1,p:100,img:"img/w0.webp"},{n:"옥빛 장궁",s:4,r:5,p:90.1,img:"img/w1.webp"},{n:"최초의 대마술",s:5,r:1,p:89.2,img:"img/w2.webp"},{n:"비뢰의 고동",s:5,r:1,p:86.8,img:"img/w3.webp"},{n:"천공의 날개",s:5,r:1,p:85.7,img:"img/w4.webp"},{n:"극지의 별",s:5,r:1,p:82.8,img:"img/w5.webp"},{n:"약수",s:5,r:1,p:82.2,img:"img/w6.webp"},{n:"옥빛 장궁",s:4,r:1,p:80.6,img:"img/w7.webp"}],
-     artifacts:[{n:"태초 역사의 유산",s:5,img:"img/a0.webp",sets:[["2세트","공격력+18%"],["4세트","장착 캐릭터가 원소전투 스킬, 원소폭발을 발동하거나 일반 공격 시 「성화」를 1개 획득한다. 최대 2개까지 보유할 수 있다. 「성화」 보유 시 장착 캐릭터는 「꺼지지 않는 빛」을 획득한다: 주는 얼음 원소 피해의 치명타 확률이 20% 증가하며, 해당 피해가 별빛 반응 피해일 경우, 치명타 확률이 추가로 20% 증가한다. 장착 캐릭터가 대기 상태일 때도 해당 효과는 적용되며, 장착 캐릭터가 필드에 있을 시 3초마다 「성화」가 1개 제거된다. 「성화」가 전부 소멸한 후 「꺼지지 않는 빛」이 제거된다"]]}],
-     mains:[["시계","공격력%","img/m0.webp"],["성배","공격력%","img/m1.webp"],["왕관","치명타 확률%","img/m2.webp"]]},
+     modes:[
+      {label:"오프필드",
+       weaponNote:"오프필드 파티 DPS 기준입니다. 전용 무기를 100%로 놓고 비교한 값이라, 산들바람 활 5재련처럼 100%를 넘는 무기도 있습니다.",
+       weapons:[{n:"전용 무기",s:5,r:1,p:100,top:true,img:"img/w0.webp"},{n:"산들바람 활",s:4,r:5,p:107,img:"img/we_bow_windtalker.webp"},{n:"종말 탄식의 노래",s:5,r:1,p:104,img:"img/we_bow_widsith.webp"},{n:"산들바람 활",s:4,r:3,p:104,img:"img/we_bow_windtalker.webp"},{n:"산들바람 활",s:4,r:1,p:100,img:"img/we_bow_windtalker.webp"},{n:"옥빛 장궁",s:4,r:5,p:97,img:"img/w1.webp"}],
+       artifacts:[{n:"태초 역사의 유산",s:5,p:100,top:true,img:"img/a0.webp",sets:[["2세트","공격력+18%"],["4세트","장착 캐릭터가 원소전투 스킬, 원소폭발을 발동하거나 일반 공격 시 「성화」를 1개 획득한다. 최대 2개까지 보유할 수 있다. 「성화」 보유 시 장착 캐릭터는 「꺼지지 않는 빛」을 획득한다: 주는 얼음 원소 피해의 치명타 확률이 20% 증가하며, 해당 피해가 별빛 반응 피해일 경우, 치명타 확률이 추가로 20% 증가한다. 장착 캐릭터가 대기 상태일 때도 해당 효과는 적용되며, 장착 캐릭터가 필드에 있을 시 3초마다 「성화」가 1개 제거된다. 「성화」가 전부 소멸한 후 「꺼지지 않는 빛」이 제거된다"]]},{n:"그림자 속 산산조각 난 꿈",s:5,p:100,img:"img/rs_15046_4.webp",sets:[["2세트","공격력+18%"],["4세트","초전도 반응으로 주는 피해가 80% 증가하고, 별 초전도 반응으로 주는 피해가 40% 증가한다. 장착 캐릭터가 초전도 또는 별 초전도 반응의 영향을 받은 적 공격 시, 해당 공격의 치명타 확률이 16% 증가한다"]]},{n:"용광로가 빚은 심장",s:5,p:103,img:"img/rs_15048_4.webp",sets:[["2세트","공격력+18%"],["4세트","장착 캐릭터가 별빛 반응을 발동하거나 별빛 반응 피해를 준 후 12초 동안 공격력이 12% 증가하고, 주변에 있는 파티 내 모든 캐릭터가 주는 별빛 반응 피해가 50% 증가한다. 장착 캐릭터가 대기 상태일 때도 상술한 효과가 발동된다. 동명의 성유물 세트가 생성한 피해 보너스 효과는 중첩되지 않는다"]]}],
+       mains:[["시계","공격력%","img/m0.webp"],["성배","공격력%","img/m1.webp"],["왕관","치명타 확률/피해","img/m2.webp"]],
+       statGroups:[
+        {title:"종결 세팅 (마을 표기 기준)",labels:["목표"],rows:[["공격력","2500 이상"],["치명타 확률","45~60%"],["치명타 피해","180% 이상"],["원소 마스터리","100 이상"]]},
+        {title:"최소 요구 원소 충전 효율",labels:["전용 무기 O","전용 무기 X"],rows:[["얼음 2 + 번개 2","130%","160%"],["얼음 3","120%","150%"],["얼음 2","140%","170%"]]}],
+       statNote:"원소 마스터리는 파티에 원소 마스터리 버프가 있는지에 따라 챙기세요. 원소 충전 효율은 변수를 생각해서 표보다 10% 더 맞추는 걸 권장합니다. 얼음 2 + 번개 2는 파티에 얼음 캐릭터 2명·번개 캐릭터 2명이라는 뜻입니다. 부옵션 우선순위: 치명타 > 공격력% ≥ 원소 마스터리",
+       teams:[{n:"산드로네 별 초전도",tag:"",d:"산드로네가 메인 딜, 아나스타샤가 오프필드에서 얼음 피해와 별빛 반응 버프를 맡습니다.",m:[["산드로네","img/c_sandrone.webp",5,"메인 딜"],["아나스타샤","img/anastasia.webp",5,"오프필드 서브 딜"],["오데트","img/odette.webp",5,"얼음 서포터"],["다니카","img/danika.webp",5,"서포터"]]},{n:"베스나 별 확산",tag:"",d:"베스나가 별 확산 딜을 넣고, 아나스타샤·오데트가 얼음, 보댜니차가 서포트를 맡습니다.",m:[["베스나","img/vesna.webp",5,"메인 딜"],["아나스타샤","img/anastasia.webp",5,"오프필드 서브 딜"],["오데트","img/odette.webp",5,"얼음 서포터"],["보댜니차","img/c_vodyanitsa.webp",5,"서포터"]]},{n:"미탸 별 초전도",tag:"",d:"미탸가 메인 딜, 아나스타샤·오데트가 얼음, 다니카가 서포트를 맡습니다.",m:[["미탸","img/mitya.webp",5,"메인 딜"],["아나스타샤","img/anastasia.webp",5,"오프필드 서브 딜"],["오데트","img/odette.webp",5,"얼음 서포터"],["다니카","img/danika.webp",5,"서포터"]]},{n:"미탸·야에 미코",tag:"",d:"오데트 대신 야에 미코로 번개를 더한 미탸 파티입니다.",m:[["미탸","img/mitya.webp",5,"메인 딜"],["아나스타샤","img/anastasia.webp",5,"오프필드 서브 딜"],["야에 미코","img/c_yae.webp",5,"서브 딜"],["다니카","img/danika.webp",5,"서포터"]]}],
+       teamNote:"몽키매직 영상의 추천 조합입니다. 7.3 출시 전이라 나선 비경 통계는 아직 없습니다."},
+      {label:"온필드",pending:"온필드 자료는 준비 중입니다."}]},
     {id:null,n:"다니카",s:5,nation:"기타",photo:"img/danika.webp"},
     {id:"mitya",n:"미탸",s:5,nation:"스네즈나야",photo:"img/mitya.webp",
      art:"img/mitya_art.webp",
@@ -538,9 +559,9 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
     gr.hidden=on;gg.hidden=!on;
     var wn=document.getElementById("wnote"),nt=cur&&cur.weaponNote;wn.hidden=!(on&&nt);wn.innerHTML=nt?"<i></i>"+nt:"";
     if(on&&cur){
-      var ws=cur.weapons,mx=Math.max.apply(null,ws.map(function(w){return w.p}));
+      var ws=cur.weapons,mx=Math.max.apply(null,ws.map(function(w){return w.p})),forced=ws.some(function(w){return w.top});
       gg.innerHTML=ws.map(function(w,i){
-        var top=w.p===mx?" top":"";
+        var top=(forced?w.top:w.p===mx)?" top":"";
         return "<li class='grow' style='--i:"+i+"'><div class='gicon r"+w.s+"'>"+(w.img?"<img src='"+w.img+"' alt='' draggable='false'>":"")+"</div><div class='glabel'><b>"+w.n+"</b><small>"+w.r+"재련</small></div><div class='track'>"+(w.p2!=null?"<div class='bar2' style='--w:"+w.p2+"%'></div>":"")+"<div class='bar"+top+"' style='--w:"+w.p+"%'></div></div><div class='pct"+top+"'>"+w.p+"%"+(w.p2!=null?"<small>"+w.p2+"%</small>":"")+"</div></li>";
       }).join("");
     }
@@ -561,23 +582,34 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
     var folding=!document.getElementById("wsec").classList.contains("fold");setFold(folding);
     if(folding)document.getElementById("wsec").scrollIntoView({block:"start",behavior:"smooth"});
   });
-  function show(){
-    var id=(location.hash||"").slice(1),c=C.filter(function(x){return x.id&&x.id===id&&x.art&&x.ready!==false})[0];
-    if(c){
-      var im=document.getElementById("dart");im.src=c.art;im.alt=c.n+" 일러스트";im.style.objectPosition=c.artPos||"";
-      document.getElementById("dname").textContent=c.n;
-      var ds=document.getElementById("dstars");ds.textContent=stars(c.s);ds.setAttribute("aria-label",c.s+"성");
-      document.getElementById("dinfo").innerHTML=c.info.map(function(r){return "<div><dt>"+r[0]+"</dt><dd>"+r[1]+"</dd></div>"}).join("");
+  var modeIdx={};
+  function view(c){
+    if(!c.modes) return c;
+    var m=c.modes[modeIdx[c.id]||0],v={};
+    for(var k in c) if(k!=="modes") v[k]=c[k];
+    for(var k2 in m) v[k2]=m[k2];
+    return v;
+  }
+  function renderModeTabs(c){
+    var t=document.getElementById("modetabs");t.hidden=!c.modes;if(!c.modes){t.innerHTML="";return}
+    t.innerHTML=c.modes.map(function(m,i){return "<button type='button' class='mtab' role='tab' data-i='"+i+"' aria-selected='"+((modeIdx[c.id]||0)===i)+"'>"+m.label+"</button>"}).join("");
+  }
+  document.getElementById("modetabs").addEventListener("click",function(e){
+    var b=e.target.closest(".mtab");if(!b||!cur)return;var c=C.filter(function(x){return x.id===cur.id})[0];
+    modeIdx[c.id]=+b.dataset.i;renderModeTabs(c);renderBody(view(c));
+  });
+  function renderBody(c){
       document.getElementById("wgrid").innerHTML=(c.weapons||[]).map(function(w,i){return "<li class='wcard r"+w.s+"'><span class='rank'>"+(i+1)+"순위</span><div class='wimg'>"+(w.img?"<img src='"+w.img+"' alt='"+w.n+"' draggable='false'>":"")+"</div><div class='wname'>"+w.n+"</div><div class='wref'>"+w.r+"재련</div><div class='wstars' role='img' aria-label='"+w.s+"성'>"+stars(w.s)+"</div></li>"}).join("");
       document.getElementById("wsec").hidden=!(c.weapons&&c.weapons.length);
-      var arts=c.artifacts||[],amx=Math.max.apply(null,arts.map(function(a){return a.p==null?-1:a.p}));
-      document.getElementById("alist").innerHTML=arts.map(function(a,i){var g=a.p!=null,top=g&&a.p===amx?" top":"";return "<li class='acard r"+a.s+(g?" has-g":"")+"'><div class='aimg'><span class='rank'>"+(i+1)+"순위</span><img src='"+a.img+"' alt='"+a.n+"' draggable='false'></div><div class='atext'><div class='aname'>"+a.n+"</div><dl class='aset'>"+a.sets.map(function(x){return "<dt>"+x[0]+"</dt><dd>"+x[1]+"</dd>"}).join("")+"</dl></div>"+(g?"<div class='agraph'><div class='track'><div class='bar"+top+"' style='--w:"+a.p+"%;--i:"+i+"'></div></div><div class='pct"+top+"'>"+a.p+"%</div></div>":"")+"</li>"}).join("");
+      var arts=c.artifacts||[],amx=Math.max.apply(null,arts.map(function(a){return a.p==null?-1:a.p})),aforced=arts.some(function(a){return a.top});
+      document.getElementById("alist").innerHTML=arts.map(function(a,i){var g=a.p!=null,top=g&&(aforced?a.top:a.p===amx)?" top":"";return "<li class='acard r"+a.s+(g?" has-g":"")+"'><div class='aimg'><span class='rank'>"+(i+1)+"순위</span><img src='"+a.img+"' alt='"+a.n+"' draggable='false'></div><div class='atext'><div class='aname'>"+a.n+"</div><dl class='aset'>"+a.sets.map(function(x){return "<dt>"+x[0]+"</dt><dd>"+x[1]+"</dd>"}).join("")+"</dl></div>"+(g?"<div class='agraph'><div class='track'><div class='bar"+top+"' style='--w:"+a.p+"%;--i:"+i+"'></div></div><div class='pct"+top+"'>"+a.p+"%</div></div>":"")+"</li>"}).join("");
       document.getElementById("asec").hidden=!(c.artifacts&&c.artifacts.length);
       document.getElementById("mlist").innerHTML=(c.mains||[]).map(function(m){return "<li class='mcard'>"+(m[2]?"<div class='mimg'><img src='"+m[2]+"' alt='' draggable='false'></div>":"")+"<div class='mslot'>"+m[0]+"</div><div class='mval'>"+m[1]+"</div></li>"}).join("");
       document.getElementById("msec").hidden=!(c.mains&&c.mains.length);
-      document.getElementById("slist").innerHTML=(c.stats||[]).map(function(x){return "<li class='scard'><div class='sname'>"+x[0]+"</div><div class='srow'><span>최소</span><b>"+x[1]+"</b></div><div class='srow rec'><span>권장</span><b>"+x[2]+"</b></div></li>"}).join("");
+      var groups=c.statGroups||(c.stats&&c.stats.length?[{labels:["최소","권장"],rows:c.stats}]:[]);
+      document.getElementById("slist").innerHTML=groups.map(function(g){return "<li class='sgroup'>"+(g.title?"<h4 class='sgtitle'>"+g.title+"</h4>":"")+"<ul class='slist'>"+g.rows.map(function(x){return "<li class='scard'><div class='sname'>"+x[0]+"</div>"+g.labels.map(function(l,k){return "<div class='srow"+(k===g.labels.length-1?" rec":"")+"'><span>"+l+"</span><b>"+x[k+1]+"</b></div>"}).join("")+"</li>"}).join("")+"</ul></li>"}).join("");
       document.getElementById("snote").textContent=c.statNote||"";document.getElementById("snote").hidden=!c.statNote;
-      document.getElementById("ssec").hidden=!(c.stats&&c.stats.length);
+      document.getElementById("ssec").hidden=!groups.length;
       document.getElementById("tlist").innerHTML=(c.talents||[]).map(function(t){return "<li class='tcard"+(t.pri===1?" top":"")+"'><div class='ticon'><img src='"+t.img+"' alt='' draggable='false'></div><div><div class='ttype'>"+t.type+"</div><div class='tname'>"+t.n+"</div><div class='tdesc'>"+t.d+"</div></div><span class='tpri'>"+t.pri+"순위</span></li>"}).join("");
       document.getElementById("tnote").textContent=c.talentNote||"";document.getElementById("tnote").hidden=!c.talentNote;
       document.getElementById("plist").innerHTML=(c.passives||[]).map(function(t){return "<li class='tcard'><div class='ticon'><img src='"+t.img+"' alt='' draggable='false'></div><div><div class='tname'>"+t.n+"</div><div class='tdesc'>"+t.d+"</div></div></li>"}).join("");
@@ -588,6 +620,17 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
       document.getElementById("tmnote").textContent=c.teamNote||"";document.getElementById("tmnote").hidden=!c.teamNote;
       cur=c;var hasP=!!(c.weapons&&c.weapons.length)&&c.weapons.every(function(w){return w.p!=null});
       document.getElementById("gbtn").hidden=!hasP;setMode(hasP);setFold(true);
+      var mp=document.getElementById("mpending");mp.hidden=!c.pending;mp.textContent=c.pending||"";
+  }
+  function show(){
+    var id=(location.hash||"").slice(1),c=C.filter(function(x){return x.id&&x.id===id&&x.art&&x.ready!==false})[0];
+    if(c){
+      var im=document.getElementById("dart");im.src=c.art;im.alt=c.n+" 일러스트";im.style.objectPosition=c.artPos||"";
+      document.getElementById("dname").textContent=c.n;
+      var ds=document.getElementById("dstars");ds.textContent=stars(c.s);ds.setAttribute("aria-label",c.s+"성");
+      document.getElementById("dinfo").innerHTML=c.info.map(function(r){return "<div><dt>"+r[0]+"</dt><dd>"+r[1]+"</dd></div>"}).join("");
+      renderModeTabs(c);
+      renderBody(view(c));
       lv.hidden=true;dv.hidden=false;document.title=c.n+" – 원신 캐릭터 육성 가이드";
       dv.classList.remove("enter");void dv.offsetWidth;dv.classList.add("enter");
     }else{
