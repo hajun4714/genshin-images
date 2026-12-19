@@ -112,6 +112,7 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
 .wimg img{display:block;width:100%;height:100%;object-fit:contain}
 .rank{position:absolute;left:8px;top:8px;padding:1px 10px;border-radius:999px;background:rgba(18,21,46,.88);color:var(--gold1);font-size:13px;font-weight:700;letter-spacing:.04em}
 .wname{padding:10px 8px 2px;font-family:var(--serif);font-weight:800;font-size:16px;letter-spacing:.06em;text-align:center}
+.wdesc{padding:2px 10px 6px;text-align:center;font-size:12px;line-height:1.5;color:var(--muted);word-break:keep-all}
 .wstars{padding:0 8px 10px;text-align:center;font-size:13px;letter-spacing:3px;color:var(--gold1)}
 .wcard.r4 .wstars{color:var(--violet1)}
 .enter .wsec{animation:rise .55s .75s both}
@@ -544,21 +545,21 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
     {id:"diluc",n:"다이루크",s:5,nation:"몬드",photo:"img/diluc.webp",
      art:"img/diluc_art.webp",
      info:[["신의 심장","불"],["무기","양손검"],["빌드","낙공 (한운 파티)"]],
-     weapons:[{n:"늑대의 말로",s:5,r:1,img:"img/we_claymore_wolfmound.webp"},{n:"갈대 바다의 등대",s:5,r:1,img:"img/we_claymore_deshret.webp"},{n:"천공의 긍지",s:5,r:1,img:"img/we_claymore_dvalin.webp"},{n:"이무기 검",s:4,r:1,img:"img/we_claymore_kione.webp"},{n:"고화 프로토타입",s:4,r:5,img:"img/we_claymore_proto.webp"}],
+     weapons:[{n:"수확의 갈고리",s:4,r:5,img:"img/we_claymore_umpakati.webp",d:"낙하 공격 치명타 확률 +16%, 낙공 명중 후 피해 +16%. 낙공 전용 효과라 낙공 파티에서는 5성급입니다."},{n:"쇄석의 붉은 뿔",s:5,r:1,img:"img/we_claymore_itadorimaru.webp",d:"부옵션 치명타 피해가 큽니다. 무기 효과(방어력)는 낙공에 붙지 않습니다."},{n:"늑대의 말로",s:5,r:1,img:"img/we_claymore_wolfmound.webp",d:"부옵션 공격력%에 효과로 공격력 +20%. 적 HP 30% 미만이면 파티 공격력 +40%."},{n:"갈대 바다의 등대",s:5,r:1,img:"img/we_claymore_deshret.webp",d:"부옵션 치명타 확률. 원소전투 스킬 명중·피격 후 공격력이 오릅니다."},{n:"이무기 검",s:4,r:1,img:"img/we_claymore_kione.webp",d:"부옵션 치명타 확률. 필드에 있으면 피해가 계속 쌓여 오릅니다."}],
      artifacts:[{n:"긴 밤의 맹세",s:5,img:"img/rs_15039_4.webp",sets:[["2세트","낙하 공격으로 주는 피해+25%"],["4세트","장착 캐릭터의 낙하 공격/강공격/원소전투 스킬이 적에게 명중 후, 「영원한 광휘」를 1/2/2스택 획득한다. 해당 효과는 낙하 공격, 강공격 또는 원소전투 스킬로 1초마다 각각 최대 1회 발동된다. 「영원한 광휘」: 낙하 공격으로 주는 피해가 15% 증가한다. 지속 시간: 6초, 최대 중첩수: 5스택, 스택마다 지속 시간은 독립적으로 계산한다"]]},
                 {n:"불타오르는 화염의 마녀",s:5,img:"img/rs_15006_4.webp",sets:[["2세트","불 원소 피해 보너스+15%"],["4세트","과부하, 연소, 발화 반응으로 주는 피해가 40% 증가하고 증발, 융해 반응의 보너스 계수가 15% 증가한다. 원소전투 스킬 발동 후 10초 동안 2세트의 효과가 50% 증가한다. 최대 중첩수: 3회"]]}],
      artifactNote:"한운과 함께 낙공으로 쓸 때는 긴 밤의 맹세 4세트가 가장 좋습니다. 불타오르는 화염의 마녀는 낙공이 아닌 일반 다이루크용 세트입니다.",
      mains:[["시계","공격력% / 원소 마스터리","img/rs_15039_5.webp"],["성배","불 원소 피해","img/rs_15039_1.webp"],["왕관","치명타 확률/피해","img/rs_15039_3.webp"]],
      stats:[["공격력","2000","2400 이상"],["치명타 확률","60%","70%"],["치명타 피해","150%","200%"],["원소 마스터리","—","100"]],
      statNote:"낙하 공격 한 방의 피해가 크기 때문에 공격력과 치명타를 우선합니다. 원소 마스터리는 녹기·증발 파티일 때만 100 정도 챙기고, 그때는 시계를 원소 마스터리로 바꿔도 좋습니다. 부옵션 우선순위: 치명타 > 공격력% > 원소 마스터리",
-     weaponNote:"낙공 다이루크는 공격력·치명타 무기가 좋습니다. 공략마다 순위가 조금씩 다릅니다.",
+     weaponNote:"고화 프로토타입·천공의 긍지·대지를 울리는 자는 무기 효과가 일반·강공격 위주라 낙공에서는 거의 발동하지 않아 뺐습니다. 수확의 갈고리는 단조 무기라 무과금으로 5재련을 맞추기 쉽습니다.",
      talents:[{pri:1,type:"일반 공격",n:"단련의 검",img:"img/diluc_t0.webp",d:"낙하 공격의 배율이 이 특성에 들어 있어서 낙공 다이루크는 가장 먼저 올립니다."},
               {pri:2,type:"원소폭발 (Q)",n:"여명",img:"img/diluc_t3.webp",d:"대검에 불 원소를 부여해 낙하 공격이 불 원소 피해가 됩니다. 낙공 운용의 핵심입니다."},
               {pri:3,type:"원소전투 스킬 (E)",n:"역날의 화염",img:"img/diluc_t1.webp",d:"최대 3번 연속으로 휘둘러 불 원소 피해를 줍니다."}],
      talentNote:"낙하 공격 배율이 일반 공격 특성에 있어서 일반 공격을 가장 먼저 올리고, 불 원소 부여를 주는 원소폭발(Q)을 그다음으로 올리세요.",
      passives:[{n:"융해의 날개",img:"img/diluc_t5.webp",d:"원소폭발의 불 원소 부여가 4초 길어지고, 그동안 불 원소 피해가 20% 증가합니다."}],
      teams:[{n:"한운 녹기",tag:"공략 추천",d:"한운으로 낙하 공격을 이어 가고, 시틀라리가 얼음 부착과 내성 감소, 베넷이 공격력 버프를 맡는 낙공 녹기 파티입니다.",m:[["다이루크","img/diluc.webp",5,"메인 딜"],["한운","img/xianyun.webp",5,"낙하 버프"],["시틀라리","img/c_citlali.webp",5,"얼음 서포터"],["베넷","img/bennett.webp",4,"버프·회복"]]},
-            {n:"한운 푸리나",tag:"공략 추천",d:"시틀라리 대신 푸리나로 피해 버프를 더한 낙공 파티입니다.",m:[["다이루크","img/diluc.webp",5,"메인 딜"],["한운","img/xianyun.webp",5,"낙하 버프"],["푸리나","img/furina.webp",5,"서포터"],["베넷","img/bennett.webp",4,"버프·회복"]]}]}
+            {n:"한운 푸리나",tag:"공략 추천",d:"시틀라리 대신 푸리나로 피해 버프를 더한 낙공 파티입니다.",m:[["다이루크","img/diluc.webp",5,"메인 딜"],["한운","img/xianyun.webp",5,"낙하 버프"],["푸리나","img/furina.webp",5,"서포터"],["베넷","img/bennett.webp",4,"버프·회복"]]},{n:"4성 위주 불 공명",tag:"4성 위주",d:"다이루크·한운 외에는 4성만 쓰는 파티입니다. 불 캐릭터가 2명 이상이라 공격력 +25%(불 원소 공명)가 붙고, 베넷 버프와 향릉의 대기 상태 불 원소 피해가 더해집니다. 행추의 비검은 일반 공격에만 반응해서 낙공 파티에는 맞지 않습니다.",m:[["다이루크","img/diluc.webp",5,"메인 딜"],["한운","img/xianyun.webp",5,"낙하 버프"],["베넷","img/bennett.webp",4,"버프·회복"],["향릉","img/c_xiangling.webp",4,"서브 딜"]]}]}
   ];
   var g=document.getElementById("grid"),lv=document.getElementById("listview"),dv=document.getElementById("detailview");
   var tm,toast=document.createElement("div");toast.className="toast";toast.setAttribute("role","status");toast.setAttribute("aria-live","polite");document.body.appendChild(toast);
@@ -597,7 +598,7 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
     var b=document.getElementById("gbtn"),gr=document.getElementById("wgrid"),gg=document.getElementById("wgraph");
     b.setAttribute("aria-pressed",on?"true":"false");
     gr.hidden=on;gg.hidden=!on;
-    var wn=document.getElementById("wnote"),nt=cur&&cur.weaponNote;wn.hidden=!(on&&nt);var orange=cur&&cur.weapons.some(function(w){return w.top})&&cur.weapons.some(function(w){return w.p>cur.weapons.filter(function(x){return x.top})[0].p});var hasP2=cur&&cur.weapons.some(function(w){return w.p2!=null});wn.innerHTML=nt?(orange?"<i class='over'></i>":hasP2?"<i></i>":"")+nt:"";
+    var wn=document.getElementById("wnote"),nt=cur&&cur.weaponNote;var cardOnly=cur&&!cur.weapons.every(function(w){return w.p!=null});wn.hidden=!(nt&&(on||cardOnly));var orange=cur&&cur.weapons.some(function(w){return w.top})&&cur.weapons.some(function(w){return w.p>cur.weapons.filter(function(x){return x.top})[0].p});var hasP2=cur&&cur.weapons.some(function(w){return w.p2!=null});wn.innerHTML=nt?(orange?"<i class='over'></i>":hasP2?"<i></i>":"")+nt:"";
     if(on&&cur){
       var ws=cur.weapons,mx=Math.max.apply(null,ws.map(function(w){return w.p})),forced=ws.some(function(w){return w.top}),ref=forced?ws.filter(function(w){return w.top})[0].p:mx;
       gg.innerHTML=ws.map(function(w,i){
@@ -639,7 +640,7 @@ a.card:focus-visible,button.card:focus-visible{outline:3px solid var(--ink);outl
     modeIdx[c.id]=+b.dataset.i;renderModeTabs(c);renderBody(view(c));
   });
   function renderBody(c){
-      document.getElementById("wgrid").innerHTML=(c.weapons||[]).map(function(w,i){return "<li class='wcard r"+w.s+"'><span class='rank'>"+(i+1)+"순위</span><div class='wimg'>"+(w.img?"<img src='"+w.img+"' alt='"+w.n+"' draggable='false'>":"")+"</div><div class='wname'>"+w.n+"</div><div class='wref'>"+w.r+"재련</div><div class='wstars' role='img' aria-label='"+w.s+"성'>"+stars(w.s)+"</div></li>"}).join("");
+      document.getElementById("wgrid").innerHTML=(c.weapons||[]).map(function(w,i){return "<li class='wcard r"+w.s+"'><span class='rank'>"+(i+1)+"순위</span><div class='wimg'>"+(w.img?"<img src='"+w.img+"' alt='"+w.n+"' draggable='false'>":"")+"</div><div class='wname'>"+w.n+"</div><div class='wref'>"+w.r+"재련</div>"+(w.d?"<div class='wdesc'>"+w.d+"</div>":"")+"<div class='wstars' role='img' aria-label='"+w.s+"성'>"+stars(w.s)+"</div></li>"}).join("");
       document.getElementById("wsec").hidden=!(c.weapons&&c.weapons.length);
       var arts=c.artifacts||[],amx=Math.max.apply(null,arts.map(function(a){return a.p==null?-1:a.p})),aforced=arts.some(function(a){return a.top});
       document.getElementById("alist").innerHTML=arts.map(function(a,i){var g=a.p!=null,top=g&&(aforced?a.top:a.p===amx)?" top":"";return "<li class='acard r"+a.s+(g?" has-g":"")+"'><div class='aimg'><span class='rank'>"+(i+1)+"순위</span><img src='"+a.img+"' alt='"+a.n+"' draggable='false'></div><div class='atext'><div class='aname'>"+a.n+"</div><dl class='aset'>"+a.sets.map(function(x){return "<dt>"+x[0]+"</dt><dd>"+x[1]+"</dd>"}).join("")+"</dl></div>"+(g?"<div class='agraph'><div class='track'><div class='bar"+top+"' style='--w:"+a.p+"%;--i:"+i+"'></div></div><div class='pct"+top+"'>"+a.p+"%</div></div>":"")+"</li>"}).join("");
